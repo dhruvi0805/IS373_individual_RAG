@@ -22,16 +22,15 @@
       "minutes": 15,
       "cost": 0,
       "cosine_similarity": 0.229378
-    },
-    {
-      "id": "ACT-03",
-      "kind": "activity",
-      "title": "Neighborhood photo walk",
-      "passage": "Use a phone to photograph repeating shapes on a neighborhood walk.",
-      "minutes": 25,
-      "cost": 0,
-      "cosine_similarity": 0.149548
     }
+  ],
+  "minimum_cosine_similarity": 0.2,
+  "best_eligible_cosine_similarity": 0.498419,
+  "vector_top_ids": [
+    "ACT-01"
+  ],
+  "keyword_top_ids": [
+    "ACT-01"
   ],
   "keyword_top_result": "ACT-01",
   "generation_model": "qwen2.5:0.5b",
@@ -40,7 +39,7 @@
     "ACT-01"
   ],
   "citation_check": "valid source IDs",
-  "checked_at_utc": "2026-12-01T17:43:56.039119+00:00",
+  "checked_at_utc": "2026-12-01T17:55:15.283868+00:00",
   "checks": {
     "source_matches_stored_chunk": true,
     "stored_embedding_dimension_matches_import": true,

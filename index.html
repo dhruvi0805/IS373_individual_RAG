@@ -45,7 +45,7 @@
   </form>
   <p id="status" role="status"></p>
   <article id="result" hidden>
-    <h2>Generated answer</h2>
+    <h2 id="answer-heading">Generated answer</h2>
     <p id="answer"></p>
     <p id="model"></p>
     <h2>Retrieved passages</h2>
@@ -74,7 +74,10 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       document.querySelector('#answer').textContent = data.answer;
-      document.querySelector('#model').textContent = data.generation_model + ' | Citation check: ' + data.citation_check;
+      document.querySelector('#answer-heading').textContent = data.generation_model ? 'Generated answer' : 'No supported match';
+      document.querySelector('#model').textContent = data.generation_model
+        ? data.generation_model + ' | Citation check: ' + data.citation_check
+        : 'Generation skipped because no passage met the retrieval requirements.';
       passages.replaceChildren();
       for (const card of data.retrieved) {
         const item = document.createElement('li');
@@ -85,7 +88,10 @@
           ', cosine similarity ' + card.cosine_similarity + ')');
         passages.append(item);
       }
-      document.querySelector('#keyword').textContent = 'Keyword baseline: ' + (data.keyword_top_result || 'no match');
+      const keyword = data.keyword_top_ids.length > 1
+        ? 'tie (' + data.keyword_top_ids.join(', ') + ')'
+        : data.keyword_top_result || 'no match';
+      document.querySelector('#keyword').textContent = 'Keyword baseline: ' + keyword;
       status.textContent = '';
       result.hidden = false;
     } catch (error) {

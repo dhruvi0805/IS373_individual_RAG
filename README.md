@@ -14,7 +14,13 @@ Dopamenu recommends an activity from a small catalog using a question, a time li
 6. **Actual check:** [The HTTP response and assertion results](evidence/actual-check.json) show the passages sent to the model, the model output, and seven passing checks. [The check script](check.py) replays the request through the application.
 7. **Repository:** [IS373_individual_RAG](https://github.com/dhruvi0805/IS373_individual_RAG).
 
-**Demo scope.** The catalog and student profile are fictional. The import, stored vectors, retrieval, and answer above came from an actual local run. The demo uses SQLite and an exact cosine scan over the time- and budget-eligible activity cards. Both the keyword baseline and vector retrieval ranked ACT-01 first on this named-card question. A single named-card result cannot measure whether vector search improves paraphrase retrieval. The pgvector migration, profile personalization, remaining evaluation cases, and public deployment are pending.
+**Demo scope.** The catalog and student profile are fictional. The import, stored vectors, retrieval, and answer above came from an actual local run. The demo uses SQLite and an exact cosine scan over the time- and budget-eligible activity cards. Both the keyword baseline and vector retrieval ranked ACT-01 first on this named-card question. A single named-card result cannot measure whether vector search improves paraphrase retrieval. The pgvector migration, profile personalization, and public deployment are pending.
+
+### Peer review #2 results
+
+The [recorded peer-review check](evidence/peer-review-check.json) uses the same 45-minute and $0 limits for each retrieval method. Keyword, title-only vector search, and title-plus-passage vector search all put ACT-01 alone at rank one for the paraphrase. This query therefore does not distinguish the methods. For the separate paper query, ACT-01 and ACT-02 tied on keyword overlap and neither earned a rank-one hit.
+
+After applying the time and budget filters, the demo requires cosine similarity of at least **0.20**. The underwater-welding question had no eligible card above that cutoff. The app returned a no-match message with empty passages and citations and skipped generation. This cutoff was selected for the small demo corpus using observed scores and needs validation on a larger evaluation set.
 
 ## Run the local app
 
@@ -67,13 +73,13 @@ The following notes document the initial design and planned evaluation.
 
 The following original, fictional records are permitted for the class demo. They are the starter source manifest, version 1. Their text is shown here for review. The proposed import will extract them into Markdown cards. Prices are estimated USD costs for the example activities, assuming the listed household supplies are available.
 
-| Source ID | Kind | Source text and fields |
-| --- | --- | --- |
-| PREF-01 | Fictional profile | Enjoys small-group craft activities and making things with everyday materials. |
-| ACT-01 | Activity | Make a paper collage by cutting and arranging old magazines on scrap paper. Solo, 30 minutes, $0. |
-| ACT-02 | Activity | Host a two-person sketch swap. Take turns drawing household objects with pencil and paper. Social, 15 minutes, $0. |
-| ACT-03 | Activity | Take a neighborhood photo walk using a phone to photograph repeating shapes. Solo, 25 minutes, $0. |
-| ACT-04 | Activity | Make a pinch pot from air-dry clay. This example includes a $12 clay purchase. Solo, 40 minutes, $12. |
+| Source ID | Kind | Title | Source text and fields |
+| --- | --- | --- | --- |
+| PREF-01 | Fictional profile | Craft preferences | Enjoys small-group craft activities and making things with everyday materials. |
+| ACT-01 | Activity | Paper collage | Make a paper collage by cutting and arranging old magazines on scrap paper. Solo, 30 minutes, $0. |
+| ACT-02 | Activity | Two-person sketch swap | Host a two-person sketch swap. Take turns drawing household objects with pencil and paper. Social, 15 minutes, $0. |
+| ACT-03 | Activity | Neighborhood photo walk | Take a neighborhood photo walk using a phone to photograph repeating shapes. Solo, 25 minutes, $0. |
+| ACT-04 | Activity | Air-dry clay pinch pot | Make a pinch pot from air-dry clay. This example includes a $12 clay purchase. Solo, 40 minutes, $12. |
 
 Use one chunk per short activity card and one chunk per titled preference section. Keep each heading with its text. During a manual import, validate required IDs and numeric fields, normalize whitespace, and deduplicate by source ID and content hash. Store source ID, original text, record version, permission, import timestamp, and numeric metadata. Re-embed changed text and replace superseded chunks. Technical references above support engineering decisions and are separate from the recommendation corpus. Ticketmaster and FindLocal would require checking reuse, caching, and attribution terms before any import. Calendar availability and rating history are future structured context.
 
@@ -101,11 +107,11 @@ Use one chunk per short activity card and one chunk per titled preference sectio
 | Explain a personal match | “What can I make with one other person in 20 minutes for free?” | ACT-02 is cited. Any claim about the profile liking small-group crafts also cites PREF-01. |
 | Handle missing evidence | “Find a free underwater welding class in Newark this weekend.” | State that the catalog lacks a supported match and return no fabricated class or link. |
 
-For the paraphrase comparison, apply the same 45-minute and $0 filters to both methods. ACT-01, ACT-02, and ACT-03 qualify, so a top-three check would include every eligible vector result regardless of order. Score both methods at rank one. For the keyword baseline, rank by the number of distinct normalized content words shared by the query and the card title and description, with source ID as the tie-breaker. Return no keyword match when overlap is zero. Count a hit only when ACT-01 ranks first. If both methods hit or both miss, this query does not distinguish them. Keep the top-three shortlist for the other checks. Log the retrieved IDs and compare expected evidence, constraint violations, and citation accuracy. For the paraphrase question, also compare embedding the title alone with embedding the title and description. An ACT-01 result below rank one or absent altogether is a miss for the paraphrase check. An answer that misstates its duration despite retrieving ACT-01 indicates a generation or validation error.
+For the paraphrase comparison, apply the same 45-minute and $0 filters to keyword search, title-only vectors, and title-plus-passage vectors. ACT-01, ACT-02, and ACT-03 are eligible, so evaluate rank one. The keyword baseline counts distinct shared normalized content words and treats zero overlap as no match. Count a hit only when ACT-01 is the unique top result. A tie is a miss, including vector scores equal to six decimal places. Source ID can order rows in the display. The app passes up to three qualifying passages to the model. Log retrieved IDs, expected evidence, constraint violations, and citation accuracy.
 
 ### Changed, checked, and next
 
 - **Changed** — Scoped the original Dopamenu specification to a curated catalog, fictional preferences, manual time and budget entry, and an inspectable recommendation trace.
 - **Checked** — Reviewed the Dopamenu specification and the linked pgvector and Neo4j references for the database comparison. The trace and evaluation table are design examples. Runtime results are pending.
-- **Peer feedback and decision** — The reviewer traced the $0 case and pointed out that a top-three cutoff cannot measure rank with three eligible cards. The paraphrase check now compares the first result from each method under the same limits. See [peer review #1](https://github.com/dhruvi0805/IS373_individual_RAG/issues/1).
+- **Peer feedback and decision** — The reviewer traced the $0 case and pointed out that a top-three cutoff cannot measure rank with three eligible cards. The paraphrase check now compares the first result from each method under the same limits. See [peer review #1](https://github.com/dhruvi0805/IS373_individual_RAG/issues/1) and [peer review #2](https://github.com/dhruvi0805/IS373_individual_RAG/issues/2).
 - **Next** — At Build, confirm hosting resources, import the corpus, and capture reproducible retrieval and answer results.
