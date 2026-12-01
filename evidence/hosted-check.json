@@ -1,0 +1,91 @@
+{
+  "environment": "public HTTPS app",
+  "endpoint": "POST /ask",
+  "question": "Can I make a paper collage in 45 minutes for $0?",
+  "max_minutes": 45,
+  "max_budget_usd": 0.0,
+  "retrieved": [
+    {
+      "id": "ACT-01",
+      "kind": "activity",
+      "title": "Paper collage",
+      "passage": "Make a paper collage by cutting and arranging old magazines on scrap paper.",
+      "minutes": 30,
+      "cost": 0,
+      "cosine_similarity": 0.498395
+    },
+    {
+      "id": "ACT-02",
+      "kind": "activity",
+      "title": "Two-person sketch swap",
+      "passage": "Take turns drawing household objects with pencil and paper.",
+      "minutes": 15,
+      "cost": 0,
+      "cosine_similarity": 0.229381
+    }
+  ],
+  "minimum_cosine_similarity": 0.2,
+  "best_eligible_cosine_similarity": 0.498395,
+  "vector_top_ids": [
+    "ACT-01"
+  ],
+  "keyword_top_ids": [
+    "ACT-01"
+  ],
+  "keyword_top_result": "ACT-01",
+  "generation_model": "qwen2.5:0.5b",
+  "answer": "Try the activity [ACT-01]. It takes 30 minutes and costs $0.",
+  "citations": [
+    "ACT-01"
+  ],
+  "citation_check": "valid source IDs",
+  "checked_at_utc": "2026-12-01T18:30:20.431233+00:00",
+  "checks": {
+    "import_hash_matches_served_source": true,
+    "generation_model_reported": true,
+    "source_matches_stored_chunk": true,
+    "stored_embedding_dimension_matches_import": true,
+    "expected_card_ranked_first": true,
+    "stored_passage_matches_top_result": true,
+    "all_results_fit_limits": true,
+    "answer_cites_expected_card": true,
+    "answer_mentions_expected_time_and_cost": true
+  },
+  "app_url": "https://dopamenu.dhruvi.live/",
+  "source_url": "https://dopamenu.dhruvi.live/source",
+  "import_record_url": "https://dopamenu.dhruvi.live/import",
+  "stored_chunks_url": "https://dopamenu.dhruvi.live/stored",
+  "import_record": {
+    "source": "corpus/catalog.json",
+    "source_sha256": "6748112304d22938455b0586f3d7186eb3ba1b35eb69b3213ea4998aef856229",
+    "imported_at_utc": "2026-12-01T18:29:29.072733+00:00",
+    "corpus_version": 1,
+    "permission": "Original fictional records permitted for the class demo",
+    "embedding_model": "all-minilm",
+    "dimensions": 384,
+    "stored_chunks": 5,
+    "source_ids": [
+      "PREF-01",
+      "ACT-01",
+      "ACT-02",
+      "ACT-03",
+      "ACT-04"
+    ]
+  },
+  "stored_chunk": {
+    "id": "ACT-01",
+    "kind": "activity",
+    "title": "Paper collage",
+    "passage": "Make a paper collage by cutting and arranging old magazines on scrap paper.",
+    "minutes": 30,
+    "cost": 0,
+    "vector_dimensions": 384,
+    "vector_preview": [
+      -0.06725533,
+      0.03803844,
+      0.016447023,
+      0.03227798,
+      -0.00480574
+    ]
+  }
+}
