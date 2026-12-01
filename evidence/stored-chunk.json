@@ -1,0 +1,16 @@
+{
+  "id": "ACT-01",
+  "kind": "activity",
+  "title": "Paper collage",
+  "passage": "Make a paper collage by cutting and arranging old magazines on scrap paper.",
+  "minutes": 30,
+  "cost": 0,
+  "vector_dimensions": 384,
+  "vector_preview": [
+    -0.06729477,
+    0.038056087,
+    0.016469395,
+    0.032261953,
+    -0.0047937213
+  ]
+}

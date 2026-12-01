@@ -1,0 +1,17 @@
+{
+  "source": "corpus/catalog.json",
+  "source_sha256": "6748112304d22938455b0586f3d7186eb3ba1b35eb69b3213ea4998aef856229",
+  "imported_at_utc": "2026-12-01T17:43:55.216813+00:00",
+  "corpus_version": 1,
+  "permission": "Original fictional records permitted for the class demo",
+  "embedding_model": "all-minilm",
+  "dimensions": 384,
+  "stored_chunks": 5,
+  "source_ids": [
+    "PREF-01",
+    "ACT-01",
+    "ACT-02",
+    "ACT-03",
+    "ACT-04"
+  ]
+}
