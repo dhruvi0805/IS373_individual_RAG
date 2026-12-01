@@ -1,0 +1,53 @@
+{
+  "environment": "local HTTP app, real Ollama models",
+  "endpoint": "POST /ask",
+  "question": "Can I make a paper collage in 45 minutes for $0?",
+  "max_minutes": 45,
+  "max_budget_usd": 0.0,
+  "retrieved": [
+    {
+      "id": "ACT-01",
+      "kind": "activity",
+      "title": "Paper collage",
+      "passage": "Make a paper collage by cutting and arranging old magazines on scrap paper.",
+      "minutes": 30,
+      "cost": 0,
+      "cosine_similarity": 0.498419
+    },
+    {
+      "id": "ACT-02",
+      "kind": "activity",
+      "title": "Two-person sketch swap",
+      "passage": "Take turns drawing household objects with pencil and paper.",
+      "minutes": 15,
+      "cost": 0,
+      "cosine_similarity": 0.229378
+    },
+    {
+      "id": "ACT-03",
+      "kind": "activity",
+      "title": "Neighborhood photo walk",
+      "passage": "Use a phone to photograph repeating shapes on a neighborhood walk.",
+      "minutes": 25,
+      "cost": 0,
+      "cosine_similarity": 0.149548
+    }
+  ],
+  "keyword_top_result": "ACT-01",
+  "generation_model": "qwen2.5:0.5b",
+  "answer": "Try the activity [ACT-01]. It takes 30 minutes and costs $0.",
+  "citations": [
+    "ACT-01"
+  ],
+  "citation_check": "valid source IDs",
+  "checked_at_utc": "2026-12-01T17:43:56.039119+00:00",
+  "checks": {
+    "source_matches_stored_chunk": true,
+    "stored_embedding_dimension_matches_import": true,
+    "expected_card_ranked_first": true,
+    "stored_passage_matches_top_result": true,
+    "all_results_fit_limits": true,
+    "answer_cites_expected_card": true,
+    "answer_mentions_expected_time_and_cost": true
+  }
+}

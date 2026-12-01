@@ -1,0 +1,207 @@
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "corpus/catalog.json"
+DATABASE = Path(os.getenv("DOPAMENU_DB", str(ROOT / "data/catalog.sqlite")))
+OLLAMA = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "all-minilm")
+ANSWER_MODEL = os.getenv("ANSWER_MODEL", "qwen2.5:0.5b")
+
+
+def model_request(path, payload):
+    request = Request(OLLAMA + path, json.dumps(payload).encode(),
+                      {"Content-Type": "application/json"})
+    with urlopen(request, timeout=180) as response:
+        return json.load(response)
+
+
+def embed(texts, model):
+    return model_request("/api/embed", {"model": model, "input": texts})["embeddings"]
+
+
+def connect():
+    db = sqlite3.connect(DATABASE)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def import_catalog():
+    raw = SOURCE.read_bytes()
+    records = json.loads(raw)
+    if len({row["id"] for row in records}) != len(records):
+        raise ValueError("Source IDs must be unique.")
+    vectors = embed([f'{row["title"]}\n{row["passage"]}' for row in records], EMBED_MODEL)
+    if len(vectors) != len(records) or len({len(vector) for vector in vectors}) != 1:
+        raise ValueError("Embedding response does not match the catalog.")
+    receipt = {
+        "source": "corpus/catalog.json",
+        "source_sha256": hashlib.sha256(raw).hexdigest(),
+        "imported_at_utc": datetime.now(timezone.utc).isoformat(),
+        "corpus_version": 1,
+        "permission": "Original fictional records permitted for the class demo",
+        "embedding_model": EMBED_MODEL,
+        "dimensions": len(vectors[0]),
+        "stored_chunks": len(records),
+        "source_ids": [row["id"] for row in records],
+    }
+    DATABASE.parent.mkdir(parents=True, exist_ok=True)
+    with closing(connect()) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, chunk TEXT, vector TEXT)")
+        db.execute("CREATE TABLE IF NOT EXISTS imports (receipt TEXT)")
+        db.execute("DELETE FROM chunks")
+        db.execute("DELETE FROM imports")
+        db.executemany("INSERT INTO chunks VALUES (?, ?, ?)",
+                       [(row["id"], json.dumps(row), json.dumps(vector))
+                        for row, vector in zip(records, vectors)])
+        db.execute("INSERT INTO imports VALUES (?)", (json.dumps(receipt),))
+    return receipt
+
+
+def stored():
+    with closing(connect()) as db, db:
+        imported = db.execute("SELECT receipt FROM imports").fetchone()
+        if imported is None:
+            raise ValueError("Catalog has no import record.")
+        receipt = json.loads(imported["receipt"])
+        rows = [(json.loads(row["chunk"]), json.loads(row["vector"]))
+                for row in db.execute("SELECT chunk, vector FROM chunks ORDER BY id")]
+    return receipt, rows
+
+
+def cosine(left, right):
+    return sum(a * b for a, b in zip(left, right)) / (math.hypot(*left) * math.hypot(*right))
+
+
+def words(text):
+    return set(re.findall(r"[a-z]+", text.lower())) - {
+        "a", "an", "and", "can", "do", "for", "i", "in", "is", "it", "me",
+        "my", "of", "the", "to", "with", "what", "have", "how", "minutes", "free",
+    }
+
+
+def answer(question, minutes, budget):
+    receipt, rows = stored()
+    eligible = [(row, vector) for row, vector in rows
+                if row["kind"] == "activity" and row["minutes"] <= minutes and row["cost"] <= budget]
+    query_words = words(question)
+    keyword = sorted(
+        ((len(query_words & words(f'{row["title"]} {row["passage"]}')), row["id"])
+         for row, _ in eligible),
+        key=lambda item: (-item[0], item[1]),
+    )
+    passages = []
+    if eligible:
+        vector = embed([question], receipt["embedding_model"])[0]
+        if len(vector) != receipt["dimensions"]:
+            raise ValueError("Query embedding dimensions differ from the stored catalog.")
+        ranked = sorted(((cosine(vector, candidate), row) for row, candidate in eligible),
+                        key=lambda item: (-item[0], item[1]["id"]))
+        passages = [dict(row, cosine_similarity=round(score, 6)) for score, row in ranked[:3]]
+
+    prompt = (
+        "You are Dopamenu. Answer the question in one or two short sentences. "
+        "Use only the activity records below. Cite the activity ID in square brackets and "
+        "give its exact minutes and cost. If none fits the requested activity, say so. "
+        "Do not invent activities. Put the bracketed ID immediately after the activity name. "
+        "Example format: Try the activity [ACT-ID]. It takes N minutes and costs $N.\n\n"
+        f"Question: {question}\nMaximum minutes: {minutes}\nMaximum budget: {budget} USD\n"
+        f"Activity records: {json.dumps(passages)}"
+    )
+    response = model_request("/api/generate", {
+        "model": ANSWER_MODEL, "prompt": prompt, "stream": False,
+        "options": {"temperature": 0, "num_predict": 100},
+    })
+    generated = response["response"].strip()
+    citations = re.findall(r"\[(ACT-\d+)\]", generated)
+    return {
+        "question": question, "max_minutes": minutes, "max_budget_usd": budget,
+        "retrieved": passages,
+        "keyword_top_result": keyword[0][1] if keyword and keyword[0][0] else None,
+        "generation_model": response.get("model", ANSWER_MODEL),
+        "answer": generated,
+        "citations": citations,
+        "citation_check": (
+            "valid source IDs" if citations and set(citations) <= {row["id"] for row in passages}
+            else "invalid source IDs" if citations else "no citations"
+        ),
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send_body(self, status, body, content_type):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_json(self, status, payload):
+        self.send_body(status, json.dumps(payload, indent=2).encode(), "application/json")
+
+    def do_GET(self):
+        try:
+            if self.path == "/":
+                self.send_body(200, (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
+            elif self.path == "/source":
+                self.send_body(200, SOURCE.read_bytes(), "application/json")
+            elif self.path == "/import":
+                self.send_json(200, stored()[0])
+            elif self.path == "/check":
+                self.send_body(200, (ROOT / "evidence/actual-check.json").read_bytes(),
+                               "application/json")
+            elif self.path == "/stored":
+                receipt, rows = stored()
+                self.send_json(200, {"embedding_model": receipt["embedding_model"],
+                                     "chunks": [dict(row, vector_dimensions=len(vector),
+                                                     vector_preview=vector[:5])
+                                                for row, vector in rows]})
+            else:
+                self.send_json(404, {"error": "Page not found."})
+        except (OSError, sqlite3.Error, ValueError):
+            self.send_json(503, {"error": "Import the catalog before using the app."})
+
+    def do_POST(self):
+        if self.path != "/ask":
+            self.send_json(404, {"error": "Page not found."})
+            return
+        try:
+            length = int(self.headers["Content-Length"])
+            if not 0 < length <= 8192:
+                raise ValueError
+            payload = json.loads(self.rfile.read(length))
+            question = payload["question"].strip()
+            minutes = int(payload["minutes"])
+            budget = float(payload["budget"])
+            if not question or len(question) > 500 or minutes <= 0 or not math.isfinite(budget) or budget < 0:
+                raise ValueError
+        except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+            self.send_json(400, {"error": "Enter a question, positive minutes, and a nonnegative budget."})
+            return
+        try:
+            self.send_json(200, answer(question, minutes, budget))
+        except (OSError, sqlite3.Error, ValueError):
+            self.send_json(503, {"error": "The catalog or model service is unavailable."})
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=["import", "serve"])
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    if args.command == "import":
+        print(json.dumps(import_catalog(), indent=2))
+    else:
+        ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()

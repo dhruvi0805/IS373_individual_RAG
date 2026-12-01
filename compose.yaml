@@ -1,0 +1,30 @@
+services:
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - models:/root/.ollama
+  models:
+    image: ollama/ollama
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until ollama list >/dev/null 2>&1; do sleep 2; done
+        ollama pull all-minilm && ollama pull qwen2.5:0.5b
+  app:
+    build: .
+    depends_on:
+      models:
+        condition: service_completed_successfully
+    environment:
+      OLLAMA_URL: http://ollama:11434
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - catalog:/data
+volumes:
+  models:
+  catalog:

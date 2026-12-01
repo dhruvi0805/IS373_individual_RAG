@@ -1,0 +1,7 @@
+[
+  {"id":"PREF-01","kind":"profile","title":"Craft preferences","passage":"Enjoys small-group craft activities and making things with everyday materials."},
+  {"id":"ACT-01","kind":"activity","title":"Paper collage","passage":"Make a paper collage by cutting and arranging old magazines on scrap paper.","minutes":30,"cost":0},
+  {"id":"ACT-02","kind":"activity","title":"Two-person sketch swap","passage":"Take turns drawing household objects with pencil and paper.","minutes":15,"cost":0},
+  {"id":"ACT-03","kind":"activity","title":"Neighborhood photo walk","passage":"Use a phone to photograph repeating shapes on a neighborhood walk.","minutes":25,"cost":0},
+  {"id":"ACT-04","kind":"activity","title":"Air-dry clay pinch pot","passage":"Make a pinch pot from air-dry clay. This example includes a $12 clay purchase.","minutes":40,"cost":12}
+]
