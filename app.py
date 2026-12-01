@@ -16,6 +16,7 @@ SOURCE = ROOT / "corpus/catalog.json"
 DATABASE = Path(os.getenv("DOPAMENU_DB", str(ROOT / "data/catalog.sqlite")))
 OLLAMA = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "all-minilm")
+MIN_SIMILARITY = 0.20
 ANSWER_MODEL = os.getenv("ANSWER_MODEL", "qwen2.5:0.5b")
 
 
@@ -90,6 +91,13 @@ def words(text):
     }
 
 
+def top_ids(scored):
+    if not scored:
+        return []
+    best = round(scored[0][0], 6)
+    return [source_id for score, source_id in scored if round(score, 6) == best]
+
+
 def answer(question, minutes, budget):
     receipt, rows = stored()
     eligible = [(row, vector) for row, vector in rows
@@ -100,14 +108,37 @@ def answer(question, minutes, budget):
          for row, _ in eligible),
         key=lambda item: (-item[0], item[1]),
     )
+    keyword_leaders = top_ids(keyword) if keyword and keyword[0][0] else []
     passages = []
+    vector_leaders = []
+    best_eligible_similarity = None
     if eligible:
         vector = embed([question], receipt["embedding_model"])[0]
         if len(vector) != receipt["dimensions"]:
             raise ValueError("Query embedding dimensions differ from the stored catalog.")
         ranked = sorted(((cosine(vector, candidate), row) for row, candidate in eligible),
                         key=lambda item: (-item[0], item[1]["id"]))
-        passages = [dict(row, cosine_similarity=round(score, 6)) for score, row in ranked[:3]]
+        best_eligible_similarity = round(ranked[0][0], 6)
+        accepted = [(score, row) for score, row in ranked if score >= MIN_SIMILARITY]
+        vector_leaders = top_ids([(score, row["id"]) for score, row in accepted])
+        passages = [dict(row, cosine_similarity=round(score, 6)) for score, row in accepted[:3]]
+
+    trace = {
+        "question": question, "max_minutes": minutes, "max_budget_usd": budget,
+        "retrieved": passages,
+        "minimum_cosine_similarity": MIN_SIMILARITY,
+        "best_eligible_cosine_similarity": best_eligible_similarity,
+        "vector_top_ids": vector_leaders,
+        "keyword_top_ids": keyword_leaders,
+        "keyword_top_result": keyword_leaders[0] if len(keyword_leaders) == 1 else None,
+    }
+    if not passages:
+        return {
+            **trace, "generation_model": None,
+            "answer": "The catalog has no supported match within your time and budget.",
+            "citations": [], "citation_check": "no citations",
+            "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        }
 
     prompt = (
         "You are Dopamenu. Answer the question in one or two short sentences. "
@@ -125,9 +156,7 @@ def answer(question, minutes, budget):
     generated = response["response"].strip()
     citations = re.findall(r"\[(ACT-\d+)\]", generated)
     return {
-        "question": question, "max_minutes": minutes, "max_budget_usd": budget,
-        "retrieved": passages,
-        "keyword_top_result": keyword[0][1] if keyword and keyword[0][0] else None,
+        **trace,
         "generation_model": response.get("model", ANSWER_MODEL),
         "answer": generated,
         "citations": citations,

@@ -1,0 +1,140 @@
+{
+  "environment": "local HTTP app, real Ollama models",
+  "paraphrase": {
+    "question": "I want to make art out of scraps without paying.",
+    "max_minutes": 45,
+    "max_budget_usd": 0.0,
+    "retrieved": [
+      {
+        "id": "ACT-01",
+        "kind": "activity",
+        "title": "Paper collage",
+        "passage": "Make a paper collage by cutting and arranging old magazines on scrap paper.",
+        "minutes": 30,
+        "cost": 0,
+        "cosine_similarity": 0.410938
+      },
+      {
+        "id": "ACT-02",
+        "kind": "activity",
+        "title": "Two-person sketch swap",
+        "passage": "Take turns drawing household objects with pencil and paper.",
+        "minutes": 15,
+        "cost": 0,
+        "cosine_similarity": 0.296979
+      },
+      {
+        "id": "ACT-03",
+        "kind": "activity",
+        "title": "Neighborhood photo walk",
+        "passage": "Use a phone to photograph repeating shapes on a neighborhood walk.",
+        "minutes": 25,
+        "cost": 0,
+        "cosine_similarity": 0.218778
+      }
+    ],
+    "minimum_cosine_similarity": 0.2,
+    "best_eligible_cosine_similarity": 0.410938,
+    "vector_top_ids": [
+      "ACT-01"
+    ],
+    "keyword_top_ids": [
+      "ACT-01"
+    ],
+    "keyword_top_result": "ACT-01",
+    "generation_model": "qwen2.5:0.5b",
+    "answer": "Try the activity [ACT-01]. It takes 30 minutes and costs $0. Try the activity [ACT-02]. It takes 15 minutes and costs $0. Try the activity [ACT-03]. It takes 25 minutes and costs $0.",
+    "citations": [
+      "ACT-01",
+      "ACT-02",
+      "ACT-03"
+    ],
+    "citation_check": "valid source IDs",
+    "checked_at_utc": "2026-12-01T17:55:18.242372+00:00"
+  },
+  "title_only_scores": {
+    "ACT-01": 0.281141,
+    "ACT-02": 0.253068,
+    "ACT-03": 0.203907
+  },
+  "title_only_top_ids": [
+    "ACT-01"
+  ],
+  "paraphrase_rank_one_outcomes": {
+    "keyword_rank_one_hit": true,
+    "title_only_rank_one_hit": true,
+    "title_and_passage_rank_one_hit": true
+  },
+  "keyword_tie": {
+    "question": "Can I do something with paper?",
+    "max_minutes": 45,
+    "max_budget_usd": 0.0,
+    "retrieved": [
+      {
+        "id": "ACT-01",
+        "kind": "activity",
+        "title": "Paper collage",
+        "passage": "Make a paper collage by cutting and arranging old magazines on scrap paper.",
+        "minutes": 30,
+        "cost": 0,
+        "cosine_similarity": 0.538588
+      },
+      {
+        "id": "ACT-02",
+        "kind": "activity",
+        "title": "Two-person sketch swap",
+        "passage": "Take turns drawing household objects with pencil and paper.",
+        "minutes": 15,
+        "cost": 0,
+        "cosine_similarity": 0.348275
+      },
+      {
+        "id": "ACT-03",
+        "kind": "activity",
+        "title": "Neighborhood photo walk",
+        "passage": "Use a phone to photograph repeating shapes on a neighborhood walk.",
+        "minutes": 25,
+        "cost": 0,
+        "cosine_similarity": 0.268711
+      }
+    ],
+    "minimum_cosine_similarity": 0.2,
+    "best_eligible_cosine_similarity": 0.538588,
+    "vector_top_ids": [
+      "ACT-01"
+    ],
+    "keyword_top_ids": [
+      "ACT-01",
+      "ACT-02"
+    ],
+    "keyword_top_result": null,
+    "generation_model": "qwen2.5:0.5b",
+    "answer": "Try the activity [ACT-01]. It takes 30 minutes and costs $0.",
+    "citations": [
+      "ACT-01"
+    ],
+    "citation_check": "valid source IDs",
+    "checked_at_utc": "2026-12-01T17:55:21.872543+00:00"
+  },
+  "unrelated": {
+    "question": "Find a free underwater welding class in Newark this weekend.",
+    "max_minutes": 45,
+    "max_budget_usd": 0.0,
+    "retrieved": [],
+    "minimum_cosine_similarity": 0.2,
+    "best_eligible_cosine_similarity": 0.088629,
+    "vector_top_ids": [],
+    "keyword_top_ids": [],
+    "keyword_top_result": null,
+    "generation_model": null,
+    "answer": "The catalog has no supported match within your time and budget.",
+    "citations": [],
+    "citation_check": "no citations",
+    "checked_at_utc": "2026-12-01T17:55:21.951171+00:00"
+  },
+  "checks": {
+    "keyword_tie_has_no_unique_winner": true,
+    "vector_rank_tie_has_no_unique_winner": true,
+    "unrelated_question_rejected_below_cutoff": true
+  }
+}
