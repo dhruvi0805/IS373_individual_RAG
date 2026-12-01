@@ -1,0 +1,25 @@
+services:
+  ollama:
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "1024"
+    mem_limit: 640m
+    memswap_limit: 1536m
+    restart: unless-stopped
+  app:
+    ports: !reset []
+    networks:
+      - default
+      - hosting-web
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: hosting-web
+      traefik.http.routers.dopamenu.rule: "Host(`dopamenu.dhruvi.live`)"
+      traefik.http.routers.dopamenu.entrypoints: websecure
+      traefik.http.routers.dopamenu.tls.certresolver: letsencrypt
+      traefik.http.services.dopamenu.loadbalancer.server.port: "8000"
+    restart: unless-stopped
+networks:
+  hosting-web:
+    external: true

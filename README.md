@@ -37,7 +37,15 @@ Open [Dopamenu](http://127.0.0.1:8000/) and submit the prefilled question. The p
 
 ## Deploy to an HTTPS host
 
-The Docker Compose configuration runs Ollama, downloads both models, imports the catalog, and launches the app. On a Linux host with Docker Compose, run `docker compose up --build -d`. The app binds to the host's loopback port 8000. Ollama stays on the Compose network. Point the host's HTTPS reverse proxy at the app via loopback for a host-level proxy, or the app's port 8000 over a shared Docker network for a containerized proxy. Set the public demo URL here after deployment. From an external browser, open the public URL, submit the assignment question, and link the public import record and actual check. The bundled `/check` is the recorded localhost run until a public run is captured.
+The Docker Compose configuration runs Ollama, downloads both models, imports the catalog, and launches the app. On a Linux host with Docker Compose, run `docker compose up --build -d`. The app binds to the host's loopback port 8000. Ollama stays on the Compose network. Point the host's HTTPS reverse proxy at the app via loopback for a host-level proxy, or the app's port 8000 over a shared Docker network for a containerized proxy. Set the public demo URL here after deployment. From an external browser, open the public URL and submit the assignment question. Run `python check.py --url https://dopamenu.example.com` with the deployed origin to replay the question over HTTPS and save `evidence/hosted-check.json`. The check verifies the served catalog against the live import hash and records the stored chunk, retrieved passages, generated answer, and citations. Link the public app, its import record, and the hosted check in the submission. The bundled `/check` is the recorded localhost run until a public run is captured.
+
+On the class droplet, deploy with the Traefik overlay after the DNS record points to the server:
+
+```sh
+sudo docker compose -p dopamenu -f compose.yaml -f compose.droplet.yaml up --build -d
+```
+
+The overlay routes `dopamenu.dhruvi.live` through the existing `hosting-web` Docker network and limits Ollama to one loaded model and one parallel request.
 
 ## Review 1 technical research and original plan
 
