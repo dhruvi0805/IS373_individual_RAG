@@ -74,9 +74,11 @@
   border-radius: 12px 12px 8px 8px;
   background: linear-gradient(90deg, transparent 58.45%, #171b17 58.6% 59%, #4d534a 59.2%, transparent 59.6%), linear-gradient(150deg, #383e36, #272d27 57%, #252a24);
   box-shadow: inset 0 0 0 2px #5b6257, inset 0 5px 8px #ffffff0e, 0 5px 0 #212720, 0 12px 0 -4px #313a30, 0 22px 34px -14px #1c261d96;
-  transition: width .82s var(--ease-camera), height .82s var(--ease-camera), top .82s var(--ease-camera), transform .82s var(--ease-camera);
+  transition: width .82s var(--ease-camera), height .82s var(--ease-camera), top .82s var(--ease-camera), transform .82s var(--ease-camera), scale .42s var(--ease-camera);
+  transform-origin: 30% 87%;
   animation: camera-enter 1.04s var(--ease-camera);
 }
+.is-vending .cabinet { scale: 1.32; }
 .is-close .cabinet { --case-width: 210cqw; --case-height: 172%; --case-top: 50%; --focus-x: -77.8%; --focus-y: -41.8%; }
 @keyframes camera-enter { from { width: var(--full-width); height: var(--full-height); top: var(--full-top); transform: translate(-50%, -50%); } }
 .cabinet-name { position: absolute; top: 3.9%; left: 62%; right: 3%; height: 9.5%; display: flex; justify-content: center; align-items: center; gap: 8px; color: #e6ece2; font-size: clamp(12px, 2.75cqw, 23px); font-weight: 800; letter-spacing: .11em; line-height: 1; }
@@ -247,7 +249,7 @@
 .serial i { width: clamp(2px, .6cqw, 4px); height: 8px; border-radius: 8px; background: #778975; }
 .is-stocking .glass { animation: cabinet-light .8s ease-in-out .44s alternate; }
 @keyframes cabinet-light { 40% { box-shadow: 0 0 12px #a2b89b83, inset 0 0 15px #9bb79970; transform: translateX(1px); } 65% { transform: translateX(-1px); } }
-.dropping-pack { position: absolute; z-index: 5; container-type: size; pointer-events: none; animation: fall .94s cubic-bezier(.55,.04,.84,.52) forwards; }
+.dropping-pack { position: absolute; z-index: 5; container-type: size; pointer-events: none; animation: fall var(--drop-duration, 480ms) cubic-bezier(.55,.04,.84,.52) forwards; }
 @keyframes fall { 18% { transform: scale(1.05) translateY(-9%) rotate(-6deg); } 88% { opacity: 1; } to { transform: translate(var(--drop-x), var(--drop-y)) rotate(24deg) scale(.57); opacity: 0; } }
 
 .dialog { width: min(600px, calc(100vw - 28px)); max-height: calc(100svh - 30px); padding: 0; margin: auto; background: #f8faf6; border: 1px solid #aebbab; border-radius: 13px; color: var(--ink); box-shadow: 0 24px 90px #141b15a0; }
@@ -358,6 +360,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+  .is-vending .cabinet { scale: 1; }
   .dropping-pack { display: none; }
 }
 .machine-error { padding: .5rem 1rem; color: #8d2025; font-weight: 700; }

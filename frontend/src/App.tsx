@@ -9,15 +9,19 @@ const times = ["15 min", "30 min", "45 min", "1 hour", "2 hours"];
 const minuteLimits = [15, 30, 45, 60, 120];
 const budgets = ["Free", "Up to $10", "Up to $30", "Up to $50", "Up to $75"];
 const budgetLimits = [0, 10, 30, 50, 75];
+const distanceLimits = [1, 3, 5, 10, null];
+const distanceLabels = ["Within 1 mile", "Within 3 miles", "Within 5 miles", "Within 10 miles", "Anywhere"];
+const dropDuration = 480;
 const steps = [
   { label: "Mood", title: "What’s your mood?", currency: "Mood coins", tip: "Write how you’re feeling, choose a mood below, or do both.", icon: "smile" },
   { label: "Time", title: "How much time do you have?", currency: "Time coins", tip: "Make room for a quick break or a longer outing.", icon: "clock" },
   { label: "Budget", title: "What’s your budget?", currency: "Budget bills", tip: "Choose what you feel comfortable spending.", icon: "bill" },
+  { label: "Distance", title: "How far from NJIT?", currency: "Distance tokens", tip: "Maximum one-way distance from the Newark campus.", icon: "pin" },
 ] as const;
 
-type Preferences = { moods: string[]; moodNote: string; time: number; budget: number };
+type Preferences = { moods: string[]; moodNote: string; time: number; budget: number; distance: number };
 type Stage = "wizard" | "edit" | "loading" | "browse" | "dispensing" | "receipt";
-const initial: Preferences = { moods: [], moodNote: "", time: 2, budget: 0 };
+const initial: Preferences = { moods: [], moodNote: "", time: 2, budget: 0, distance: 4 };
 const sorts = ["Best match", "Price", "Time"] as const;
 type Sort = typeof sorts[number];
 
@@ -26,9 +30,13 @@ type Card = {
   venue_name?: string; address?: string; source_url?: string; distance_miles?: number;
 };
 type Activity = { id: string; name: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number };
-type BrowseResult = { retrieved: Card[] };
+type BrowseResult = { retrieved: Card[]; browse_token: string };
 type Receipt = { answer: string; citation: { id: string; url: string } };
-type Purchase = Receipt & { activity: Activity; issuedAt: Date };
+type Purchase = {
+  activity: Activity; issuedAt: Date; token: string;
+  status: "printing" | "ready" | "error" | "expired";
+  receipt?: Receipt; error?: string;
+};
 
 const packageDesigns = [
   { icon: "brush", style: "coral" }, { icon: "people", style: "lavender" },
@@ -51,7 +59,12 @@ function query(prefs: Preferences) {
       || "Suggest an activity for a short break.",
     minutes: minuteLimits[prefs.time],
     budget: budgetLimits[prefs.budget],
+    max_distance_miles: distanceLimits[prefs.distance],
   };
+}
+
+class RequestError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
 }
 
 async function request<T>(route: string, payload: object): Promise<T> {
@@ -59,7 +72,7 @@ async function request<T>(route: string, payload: object): Promise<T> {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "The machine is unavailable. Try again.");
+  if (!response.ok) throw new RequestError(data.error || "The machine is unavailable. Try again.", response.status);
   return data;
 }
 
@@ -148,6 +161,7 @@ export default function App() {
   const [draft, setDraft] = useState<Preferences>(initial);
   const [preferences, setPreferences] = useState<Preferences>(initial);
   const [sort, setSort] = useState<Sort>("Best match");
+  const [browseToken, setBrowseToken] = useState("");
   const [activities, setActivities] = useState<Activity[]>([]);
   const [seen, setSeen] = useState<Record<string, Activity>>({});
   const [error, setError] = useState("");
@@ -164,8 +178,8 @@ export default function App() {
   const cabinet = useRef<HTMLDivElement>(null);
   const collection = useRef<HTMLButtonElement>(null);
   const focusDestination = useRef(false);
-  const [dispensing, setDispensing] = useState<Activity | null>(null);
-  const chosen = dispensing ?? purchase?.activity;
+  const dispenseLock = useRef(false);
+  const chosen = purchase?.activity;
   const closeup = stage === "wizard" || stage === "edit";
   const stocked = stage === "browse" || stage === "dispensing" || stage === "receipt";
   const busy = stage === "loading" || stage === "dispensing";
@@ -225,6 +239,7 @@ export default function App() {
       const result = await request<BrowseResult>("/browse", query(draft));
       const picks = result.retrieved.map(toActivity);
       setActivities(picks);
+      setBrowseToken(result.browse_token);
       setSeen(current => ({ ...current, ...Object.fromEntries(picks.map(pick => [pick.id, pick])) }));
       setPreferences(draft);
       setPurchase(null);
@@ -238,7 +253,25 @@ export default function App() {
     }
   };
 
-  const dispense = async (activity: Activity) => {
+  const printReceipt = async (pick: Purchase) => {
+    setPurchase(current => current?.issuedAt === pick.issuedAt
+      ? { ...current, status: "printing", error: undefined } : current);
+    try {
+      const receipt = await request<Receipt>("/vend", { browse_token: pick.token, activity_id: pick.activity.id });
+      setPurchase(current => current?.issuedAt === pick.issuedAt
+        ? { ...current, status: "ready", receipt } : current);
+    } catch (failure) {
+      const expired = failure instanceof RequestError && failure.status === 409;
+      setPurchase(current => current?.issuedAt === pick.issuedAt
+        ? { ...current, status: expired ? "expired" : "error",
+            error: failure instanceof Error ? failure.message : "Unable to print the receipt." }
+        : current);
+    }
+  };
+
+  const dispense = (activity: Activity) => {
+    if (dispenseLock.current) return;
+    dispenseLock.current = true;
     setError("");
     const body = cabinet.current?.getBoundingClientRect();
     const pack = cabinet.current?.querySelector(`[data-package="${activity.id}"] .package`)?.getBoundingClientRect();
@@ -250,25 +283,23 @@ export default function App() {
         endY: slot.top + slot.height / 2 - pack.top - pack.height / 2,
       });
     }
-    setDispensing(activity);
+    const pick: Purchase = { activity, issuedAt: new Date(), token: browseToken, status: "printing" };
+    setPurchase(pick);
     setDetail(null);
     setStage("dispensing");
-    try {
-      const [receipt] = await Promise.all([
-        request<Receipt>("/vend", { ...query(preferences), activity_id: activity.id }),
-        new Promise(resolve => window.setTimeout(resolve, 950)),
-      ]);
-      setPurchase({ ...receipt, activity, issuedAt: new Date() });
+    void printReceipt(pick);
+
+    const land = () => {
+      setDropping(null);
       setHistory(current => [activity.id, ...current.filter(id => id !== activity.id)]);
       setStage("receipt");
       setShowReceipt(true);
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Unable to print the receipt.");
-      setStage("browse");
-      setDetail(activity);
-    } finally {
-      setDropping(null);
-      setDispensing(null);
+      dispenseLock.current = false;
+    };
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && body && pack && slot) {
+      window.setTimeout(land, dropDuration);
+    } else {
+      land();
     }
   };
 
@@ -277,6 +308,17 @@ export default function App() {
   };
 
   function preferenceControl(index: number) {
+    if (index === 3) return <div className="distance-control">
+      <output htmlFor="distance">{distanceLabels[draft.distance]}</output>
+      <input id="distance" type="range" min={0} max={4} step={1} value={draft.distance}
+        aria-label="Distance from NJIT" aria-valuetext={distanceLabels[draft.distance]}
+        style={{ "--progress": `${draft.distance * 25}%` } as CSSProperties}
+        onChange={event => setDraft({ ...draft, distance: Number(event.target.value) })} />
+      <div className="distance-labels">
+        {distanceLabels.map((label, i) => <button key={label} aria-pressed={i === draft.distance}
+          onClick={() => setDraft({ ...draft, distance: i })}>{label}</button>)}
+      </div>
+    </div>;
     if (index === 0) return <div className="mood-control">
       <label className="mood-note">
         <span>In your own words <small>Optional</small></span>
@@ -305,7 +347,7 @@ export default function App() {
 
   return <main className="app">
     <section className="station" aria-label="Dopamenu activity vending machine">
-        <div className={`viewport ${closeup ? "is-close" : ""} ${stage === "loading" ? "is-stocking" : ""}`}>
+        <div className={`viewport ${closeup ? "is-close" : ""} ${stage === "loading" ? "is-stocking" : ""} ${stage === "dispensing" || (stage === "receipt" && showReceipt) ? "is-vending" : ""}`}>
           <div className="viewport-grid" />
           {!closeup && <div className="filters" role="group" aria-label="Shelf filters and machine controls">
             <label className="sort-control">
@@ -410,6 +452,7 @@ export default function App() {
             </button>
             <div className="serial micro" aria-hidden="true"><span>DM–01</span><i /><i /><i /></div>
             {stage === "dispensing" && chosen && dropping && <div className="dropping-pack" aria-hidden="true" style={{
+              "--drop-duration": `${dropDuration}ms`,
               left: dropping.x, top: dropping.y, width: dropping.width, height: dropping.height,
               "--drop-x": `${dropping.endX}px`, "--drop-y": `${dropping.endY}px`,
             } as CSSProperties}><Package activity={chosen} /></div>}
@@ -456,8 +499,13 @@ export default function App() {
         <p className="receipt-disclaimer">Demo receipt · No payment was taken.</p>
         <section className="receipt-mood">
           <h3><Icon name="smile" /> Why this pick fits</h3>
-          <p>{purchase.answer}</p>
-          <a href={purchase.citation.url} target="_blank" rel="noreferrer">Open source {purchase.citation.id}</a>
+          {purchase.status === "printing" && <p role="status">Printing your recommendation…</p>}
+          {purchase.receipt && <p>{purchase.receipt.answer}</p>}
+          {purchase.error && <p role="alert">{purchase.error}</p>}
+          {purchase.status === "error" && <button className="text-button" onClick={() => void printReceipt(purchase)}>Retry receipt</button>}
+          {purchase.status === "expired" && <button className="text-button" onClick={() => { setShowReceipt(false); edit(); }}>Stock the machine again</button>}
+          <a href={purchase.receipt?.citation.url ?? `/source/${encodeURIComponent(purchase.activity.id)}`}
+            target="_blank" rel="noreferrer">Open source {purchase.activity.id}</a>
         </section>
         <div className="dialog-actions">
           <button className="secondary-button" aria-pressed={saved.includes(purchase.activity.id)} onClick={() => toggleSaved(purchase.activity.id)}><Icon name="bookmark" /> {saved.includes(purchase.activity.id) ? "Saved" : "Save activity"}</button>
@@ -477,7 +525,7 @@ export default function App() {
           <a href="/demo">RAG demonstration and evidence</a>
           <button onClick={startOver}><Icon name="history" /> Start over <Icon name="arrow" /></button>
         </div>
-        <p className="menu-summary"><strong>Preferences</strong> {currency.moods.join(" + ") || (currency.moodNote.trim() ? "Mood note added" : "Any mood")} · {times[currency.time]} · {budgets[currency.budget]}</p>
+        <p className="menu-summary"><strong>Preferences</strong> {currency.moods.join(" + ") || (currency.moodNote.trim() ? "Mood note added" : "Any mood")} · {times[currency.time]} · {budgets[currency.budget]} · {distanceLabels[currency.distance]}</p>
       </div>
     </Dialog>}
 
