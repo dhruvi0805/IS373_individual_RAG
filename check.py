@@ -74,7 +74,8 @@ def run_peer_review_check():
 
 
 def assignment_check(base):
-    if b"Ask Dopamenu" not in read_response(base, "/"):
+    page = read_response(base, "/")
+    if b"Ask Dopamenu" not in page and b"Ask Dopamenu" not in read_response(base, "/demo"):
         raise ValueError("The URL did not serve the Dopamenu form.")
     catalog = read_response(base, "/source")
     source = next(row for row in json.loads(catalog) if row["id"] == "ACT-01")

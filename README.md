@@ -22,6 +22,12 @@ The [recorded peer-review check](evidence/peer-review-check.json) uses the same 
 
 After applying the time and budget filters, the demo requires cosine similarity of at least **0.20**. The underwater-welding question had no eligible card above that cutoff. The app returned a no-match message with empty passages and citations and skipped generation. This cutoff was selected for the small demo corpus using observed scores and needs validation on a larger evaluation set.
 
+## Vending machine workflow
+
+The Figma Make frontend is in `frontend/`. Its mood wizard sends free text and mood presets to `POST /browse`. The Python service filters the SQLite catalog by time and budget, then ranks the eligible cards using the existing Ollama embeddings. Opening a slot displays stored card details. Choosing **Dispense my pick** invokes `POST /vend`, which validates the choice against the current shortlist and generates a receipt from the selected passage. The receipt links to the exact source record.
+
+The frontend and APIs share an origin in Docker. For local frontend work, run the Python server on port 8000 and run `pnpm install --frozen-lockfile` followed by `pnpm dev` in `frontend/`. To serve the production UI from Python locally, run `pnpm build` there and open the Python app. The original RAG demo and evidence links remain available at `/demo`.
+
 ## Run the local app
 
 With Python 3.11 and the Ollama service running:
@@ -33,7 +39,7 @@ python app.py import
 python app.py serve
 ```
 
-Open [Dopamenu](http://127.0.0.1:8000/) and submit the prefilled question. The page links to the original source, current import record, stored chunks, and saved local check. In a second terminal, run `python check.py` to regenerate the recorded artifacts using the same HTTP routes as the app. Planned evaluation cases are listed in the research notes below.
+Open the [original Dopamenu demo](http://127.0.0.1:8000/demo) and submit the prefilled question. The page links to the original source, current import record, stored chunks, and saved local check. In a second terminal, run `python check.py` to regenerate the recorded artifacts using the same HTTP routes as the app. Planned evaluation cases are listed in the research notes below.
 
 ## Deploy to an HTTPS host
 

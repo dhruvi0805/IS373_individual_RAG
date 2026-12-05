@@ -1,2 +1,5 @@
 __pycache__/
 data/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.pnpm-store/
