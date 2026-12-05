@@ -21,8 +21,11 @@ const initial: Preferences = { moods: [], moodNote: "", time: 2, budget: 0 };
 const sorts = ["Best match", "Price", "Time"] as const;
 type Sort = typeof sorts[number];
 
-type Card = { id: string; title: string; passage: string; minutes: number; cost: number };
-type Activity = { id: string; name: string; description: string; time: number; price: number; icon: string; style: string };
+type Card = {
+  id: string; title: string; passage: string; minutes: number; cost: number;
+  venue_name?: string; address?: string; source_url?: string; distance_miles?: number;
+};
+type Activity = { id: string; name: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number };
 type BrowseResult = { retrieved: Card[] };
 type Receipt = { answer: string; citation: { id: string; url: string } };
 type Purchase = Receipt & { activity: Activity; issuedAt: Date };
@@ -36,7 +39,9 @@ function toActivity(card: Card): Activity {
   const index = Number(card.id.split("-")[1]) - 1;
   return {
     id: card.id, name: card.title, description: card.passage, time: card.minutes,
-    price: card.cost, ...(packageDesigns[index % packageDesigns.length] ?? packageDesigns[0]),
+    price: card.cost, venue: card.venue_name, address: card.address,
+    sourceUrl: card.source_url, miles: card.distance_miles,
+    ...(packageDesigns[index % packageDesigns.length] ?? packageDesigns[0]),
   };
 }
 
@@ -133,6 +138,7 @@ function ActivityStats({ activity }: { activity: Activity }) {
   return <dl className="activity-stats">
     <div><dt>Duration</dt><dd>{formatTime(activity.time)}</dd></div>
     <div><dt>Est. cost</dt><dd>{priceLabel(activity.price)}</dd></div>
+    {activity.venue && activity.miles !== undefined && <div><dt>From NJIT</dt><dd>About {activity.miles} mi</dd></div>}
   </dl>;
 }
 
@@ -417,6 +423,8 @@ export default function App() {
         <span className="micro">FROM THE SHELF / {detail.id}</span>
         <h2>{detail.name}</h2><p>{detail.description}</p>
         <ActivityStats activity={detail} />
+        {detail.address && <p className="location"><Icon name="pin" /> {detail.address}</p>}
+        {detail.sourceUrl && <p><a className="underline" href={detail.sourceUrl} target="_blank" rel="noreferrer">Visit venue website</a></p>}
         {error && <p role="alert" className="machine-error">{error}</p>}
         <div className="dialog-actions">
           <button className="secondary-button" onClick={() => toggleSaved(detail.id)} aria-pressed={saved.includes(detail.id)}><Icon name="bookmark" /> {saved.includes(detail.id) ? "Saved" : "Save"}</button>

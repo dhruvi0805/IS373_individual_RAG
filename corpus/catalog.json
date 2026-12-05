@@ -1,7 +1,1120 @@
 [
-  {"id":"PREF-01","kind":"profile","title":"Craft preferences","passage":"Enjoys small-group craft activities and making things with everyday materials."},
-  {"id":"ACT-01","kind":"activity","title":"Paper collage","passage":"Make a paper collage by cutting and arranging old magazines on scrap paper.","minutes":30,"cost":0},
-  {"id":"ACT-02","kind":"activity","title":"Two-person sketch swap","passage":"Take turns drawing household objects with pencil and paper.","minutes":15,"cost":0},
-  {"id":"ACT-03","kind":"activity","title":"Neighborhood photo walk","passage":"Use a phone to photograph repeating shapes on a neighborhood walk.","minutes":25,"cost":0},
-  {"id":"ACT-04","kind":"activity","title":"Air-dry clay pinch pot","passage":"Make a pinch pot from air-dry clay. This example includes a $12 clay purchase.","minutes":40,"cost":12}
+  {
+    "id": "PREF-01",
+    "kind": "profile",
+    "title": "Craft preferences",
+    "passage": "Enjoys small-group craft activities and making things with everyday materials."
+  },
+  {
+    "id": "ACT-01",
+    "kind": "activity",
+    "title": "Paper collage",
+    "passage": "Make a paper collage by cutting and arranging old magazines on scrap paper.",
+    "minutes": 30,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Relaxed",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Remote or at your starting point"
+  },
+  {
+    "id": "ACT-02",
+    "kind": "activity",
+    "title": "Two-person sketch swap",
+    "passage": "Take turns drawing household objects with pencil and paper.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Social",
+      "Playful"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.1,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-03",
+    "kind": "activity",
+    "title": "Neighborhood photo walk",
+    "passage": "Use a phone to photograph repeating shapes on a neighborhood walk.",
+    "minutes": 25,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-04",
+    "kind": "activity",
+    "title": "Air-dry clay pinch pot",
+    "passage": "Make a pinch pot from air-dry clay. This example includes a $12 clay purchase.",
+    "minutes": 40,
+    "cost": 12,
+    "moods": [
+      "Creative",
+      "Focused",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.3,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-05",
+    "kind": "activity",
+    "title": "One-line doodles",
+    "passage": "Draw three objects without lifting your pen. Try a quiet, low-pressure sketch with whatever paper you have.",
+    "minutes": 5,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Playful",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.4,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-06",
+    "kind": "activity",
+    "title": "Scrap-paper creature",
+    "passage": "Arrange torn scrap paper into a made-up creature. Give it a name and one surprising habit.",
+    "minutes": 10,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Playful",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.5,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-07",
+    "kind": "activity",
+    "title": "Tiny comic relay",
+    "passage": "Take turns adding panels to a four-panel comic. Each person gets one minute per panel, so quick sketches work.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Playful",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.6,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-08",
+    "kind": "activity",
+    "title": "Five-senses scavenger hunt",
+    "passage": "Notice one detail for each sense you can comfortably use. Write down the three most unexpected observations.",
+    "minutes": 10,
+    "cost": 0,
+    "moods": [
+      "Curious",
+      "Relaxed",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.7,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-09",
+    "kind": "activity",
+    "title": "One-song stretch break",
+    "passage": "Put on one song and move gently through comfortable stretches. Choose seated or standing movements.",
+    "minutes": 5,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Relaxed",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-10",
+    "kind": "activity",
+    "title": "Minute-to-win-it sock toss",
+    "passage": "Roll socks into soft balls and toss them into a laundry basket. Take turns and change the distance after each round.",
+    "minutes": 10,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Playful",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.9,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-11",
+    "kind": "activity",
+    "title": "Doorway dance break",
+    "passage": "Pick two unfamiliar songs and invent a move for each chorus. Leave enough room to move comfortably.",
+    "minutes": 10,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Playful",
+      "Adventurous"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Remote or at your starting point"
+  },
+  {
+    "id": "ACT-12",
+    "kind": "activity",
+    "title": "Texture photo bingo",
+    "passage": "Walk around your home and photograph five textures, such as something smooth, shiny, or patterned.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Creative",
+      "Curious",
+      "Adventurous"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.1,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-13",
+    "kind": "activity",
+    "title": "Reverse charades",
+    "passage": "Have the group act out a simple everyday task while one player guesses. Rotate roles after each round.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Playful",
+      "Social",
+      "Active"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-14",
+    "kind": "activity",
+    "title": "Silent color sort",
+    "passage": "Collect a few objects on a desk and arrange them by color. Try a second arrangement using only shape.",
+    "minutes": 10,
+    "cost": 0,
+    "moods": [
+      "Relaxed",
+      "Focused",
+      "Creative"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.3,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-15",
+    "kind": "activity",
+    "title": "Paper tower challenge",
+    "passage": "Use scrap paper to make a freestanding tower. Try two folding methods and compare which holds up better.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Focused",
+      "Creative",
+      "Playful"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.4,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-16",
+    "kind": "activity",
+    "title": "Two-minute trivia swap",
+    "passage": "Each player makes up three questions about a favorite subject. Trade questions and explain the surprising answers.",
+    "minutes": 10,
+    "cost": 0,
+    "moods": [
+      "Social",
+      "Curious",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.5,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-17",
+    "kind": "activity",
+    "title": "Mystery-object interviews",
+    "passage": "Choose an everyday object and interview it as if it were a guest. Trade roles and improvise the answers.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Social",
+      "Curious",
+      "Playful"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.6,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-18",
+    "kind": "activity",
+    "title": "Blind-map explorer",
+    "passage": "Draw a map of an imaginary island without using familiar landmarks. Give three locations unusual names.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Adventurous",
+      "Curious",
+      "Creative"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.7,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-19",
+    "kind": "activity",
+    "title": "New-turn walk",
+    "passage": "Take a short walk on a familiar, safe route and choose one new turn if time permits. Notice one detail on the way back.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-20",
+    "kind": "activity",
+    "title": "Alphabet room quest",
+    "passage": "Find an object for as many letters as you can in one room. Count unusual associations if you can explain them.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Adventurous",
+      "Curious",
+      "Active"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.9,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-21",
+    "kind": "activity",
+    "title": "Three-song listening flight",
+    "passage": "Choose three tracks you have never heard. Listen for one instrument or sound you recognize in each.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Relaxed",
+      "Curious",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Remote or at your starting point"
+  },
+  {
+    "id": "ACT-22",
+    "kind": "activity",
+    "title": "Word ladder sprint",
+    "passage": "Change one letter at a time to turn COLD into WARM, making a real word at every step. Try a second pair if you finish early.",
+    "minutes": 10,
+    "cost": 0,
+    "moods": [
+      "Focused",
+      "Playful",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.1,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-23",
+    "kind": "activity",
+    "title": "Shared doodle playlist",
+    "passage": "Take turns choosing a song while everyone draws a response to it. Share one detail from each drawing.",
+    "minutes": 25,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Social",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-24",
+    "kind": "activity",
+    "title": "Kitchen percussion remix",
+    "passage": "Tap a simple rhythm on safe household objects. Try weaving two patterns together or record a short clip.",
+    "minutes": 20,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Active",
+      "Playful"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.3,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-25",
+    "kind": "activity",
+    "title": "Indoor landmark walk",
+    "passage": "Make a loop through a building you can access. Pick three recognizable landmarks and sketch a route afterward.",
+    "minutes": 25,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.4,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-26",
+    "kind": "activity",
+    "title": "Story in six cards",
+    "passage": "Write six short prompts on scrap paper. Shuffle them and collaboratively tell a story that uses them in order.",
+    "minutes": 25,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Social",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.5,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-27",
+    "kind": "activity",
+    "title": "No-screen puzzle circuit",
+    "passage": "Spend ten minutes each on a word ladder, a memory grid, and a paper-folding challenge.",
+    "minutes": 30,
+    "cost": 0,
+    "moods": [
+      "Focused",
+      "Relaxed",
+      "Playful"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.6,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-28",
+    "kind": "activity",
+    "title": "Window-light photo study",
+    "passage": "Take a few photos of the same object in different spots near a window. Compare the shadows and choose a favorite.",
+    "minutes": 30,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Relaxed",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.7,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-29",
+    "kind": "activity",
+    "title": "Pantry taste detective",
+    "passage": "Use ingredients you already have and know are safe for everyone. Compare two flavors and invent a name for the combination.",
+    "minutes": 25,
+    "cost": 0,
+    "moods": [
+      "Curious",
+      "Playful",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-30",
+    "kind": "activity",
+    "title": "Neighborhood color trail",
+    "passage": "Walk a familiar route and look for objects in three chosen colors. Stop and turn back in time for the return trip.",
+    "minutes": 45,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Creative"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 1.5,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-31",
+    "kind": "activity",
+    "title": "Living-room mini Olympics",
+    "passage": "Rotate through sock toss, a paper tower, and a timed balance pose. Adapt each round to suit the group.",
+    "minutes": 40,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Playful",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 2.4,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-32",
+    "kind": "activity",
+    "title": "Make a tiny zine",
+    "passage": "Fold a sheet of paper into a small booklet. Fill it with sketches, observations, or a short comic.",
+    "minutes": 45,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Focused",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.1,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-33",
+    "kind": "activity",
+    "title": "Postcard to your future self",
+    "passage": "Write a short postcard from today to a future version of yourself. Draw or decorate the other side.",
+    "minutes": 30,
+    "cost": 0,
+    "moods": [
+      "Relaxed",
+      "Focused",
+      "Creative"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-34",
+    "kind": "activity",
+    "title": "Library shelf roulette",
+    "passage": "At a library you can reach within the time limit, choose a shelf you rarely visit and sample three books.",
+    "minutes": 60,
+    "cost": 0,
+    "moods": [
+      "Curious",
+      "Adventurous",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.3,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-35",
+    "kind": "activity",
+    "title": "Collaborative escape puzzle",
+    "passage": "Split into teams and write three paper clues for each other. Swap clue sets and see who can solve them first.",
+    "minutes": 60,
+    "cost": 0,
+    "moods": [
+      "Social",
+      "Focused",
+      "Playful",
+      "Adventurous"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.4,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-36",
+    "kind": "activity",
+    "title": "Two-person paper arcade",
+    "passage": "Make three tabletop games with paper, pencils, and household objects. Swap turns as designer and player.",
+    "minutes": 60,
+    "cost": 0,
+    "moods": [
+      "Social",
+      "Creative",
+      "Playful"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 1.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-37",
+    "kind": "activity",
+    "title": "Origami sampler",
+    "passage": "Use a small pack of colored paper to fold a simple boat, an envelope, and a bookmark. Keep the easiest pattern.",
+    "minutes": 30,
+    "cost": 3,
+    "moods": [
+      "Creative",
+      "Focused",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.6,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-38",
+    "kind": "activity",
+    "title": "Blind tea tasting",
+    "passage": "Use a small tea sampler and compare the aromas of two varieties. Take notes before comparing guesses.",
+    "minutes": 30,
+    "cost": 6,
+    "moods": [
+      "Relaxed",
+      "Curious",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.7,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-39",
+    "kind": "activity",
+    "title": "Pocket deck tournament",
+    "passage": "Use a deck of cards for a friendly series of simple rounds. Rotate who chooses the game and keeps score.",
+    "minutes": 35,
+    "cost": 5,
+    "moods": [
+      "Playful",
+      "Social",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-40",
+    "kind": "activity",
+    "title": "Chalk target circuit",
+    "passage": "Draw targets on a permitted outdoor surface using sidewalk chalk. Walk between them and invent a different move for each.",
+    "minutes": 35,
+    "cost": 5,
+    "moods": [
+      "Active",
+      "Playful",
+      "Creative"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.9,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-41",
+    "kind": "activity",
+    "title": "Make a mini terrarium",
+    "passage": "Use a reused jar and a small terrarium supply kit to arrange pebbles and soil. Sketch a second layout before choosing.",
+    "minutes": 45,
+    "cost": 9,
+    "moods": [
+      "Creative",
+      "Curious",
+      "Relaxed"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Remote or at your starting point"
+  },
+  {
+    "id": "ACT-42",
+    "kind": "activity",
+    "title": "Mystery recipe challenge",
+    "passage": "Pick one unfamiliar grocery ingredient and try it in a simple recipe. Compare the result with what you expected.",
+    "minutes": 60,
+    "cost": 10,
+    "moods": [
+      "Curious",
+      "Adventurous",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 3.4,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-43",
+    "kind": "activity",
+    "title": "Clay shape showdown",
+    "passage": "Use air-dry clay to make two tiny figures from the same prompt. Compare how differently the shapes turn out.",
+    "minutes": 45,
+    "cost": 12,
+    "moods": [
+      "Creative",
+      "Playful",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-44",
+    "kind": "activity",
+    "title": "Watercolor postcard set",
+    "passage": "Use a basic watercolor set to paint two postcards. Try a different color palette on each card.",
+    "minutes": 60,
+    "cost": 16,
+    "moods": [
+      "Creative",
+      "Relaxed",
+      "Focused"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 4.1,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-45",
+    "kind": "activity",
+    "title": "At-home puzzle night",
+    "passage": "Set out a puzzle and take turns choosing a section to solve. Set a timer and leave any unfinished pieces for later.",
+    "minutes": 90,
+    "cost": 20,
+    "moods": [
+      "Playful",
+      "Focused",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.4,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-46",
+    "kind": "activity",
+    "title": "Map and picnic outing",
+    "passage": "Pack a simple picnic and choose a route through a park you can reach in time. Look for one feature you have not visited before.",
+    "minutes": 90,
+    "cost": 24,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 5.6,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-47",
+    "kind": "activity",
+    "title": "Build a bird feeder kit",
+    "passage": "Assemble a small feeder kit and sketch where it could go. Check the kit instructions before choosing any materials.",
+    "minutes": 90,
+    "cost": 32,
+    "moods": [
+      "Creative",
+      "Focused",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 7.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-48",
+    "kind": "activity",
+    "title": "Beginner dance class",
+    "passage": "Use a fictional one-session class listing to practice a beginner routine with a partner or group. The estimate is demo data.",
+    "minutes": 90,
+    "cost": 38,
+    "moods": [
+      "Active",
+      "Social",
+      "Playful",
+      "Adventurous"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.7,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-49",
+    "kind": "activity",
+    "title": "Cooperative mystery kit",
+    "passage": "Work through a boxed mystery game together. Take turns reading clues and record your best guesses before opening the solution.",
+    "minutes": 120,
+    "cost": 48,
+    "moods": [
+      "Social",
+      "Playful",
+      "Focused",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-50",
+    "kind": "activity",
+    "title": "Make a tabletop garden",
+    "passage": "Arrange a few small plants and stones in a tabletop planter. Plan the layout and check the plants’ care labels first.",
+    "minutes": 120,
+    "cost": 58,
+    "moods": [
+      "Creative",
+      "Relaxed",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 8.3,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-51",
+    "kind": "activity",
+    "title": "Sample climbing session",
+    "passage": "Try a fictional beginner climbing session with an instructor and rental gear. Use the venue’s safety briefing and demo price estimate.",
+    "minutes": 120,
+    "cost": 65,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Focused",
+      "Social"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 4.7,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-52",
+    "kind": "activity",
+    "title": "Instant-photo story walk",
+    "passage": "Use an instant-camera rental and a short route to capture a five-photo story. Arrange the prints in order afterward.",
+    "minutes": 120,
+    "cost": 70,
+    "moods": [
+      "Creative",
+      "Active",
+      "Adventurous",
+      "Curious"
+    ],
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 11.2,
+    "distance_basis": "fictional one-way estimate",
+    "location_type": "Fictional activity location"
+  },
+  {
+    "id": "ACT-53",
+    "kind": "activity",
+    "title": "Coffee at Sweetwaters",
+    "passage": "Pick a coffee or tea and take a short reading break or meet a friend at the Hahne Building café.",
+    "minutes": 25,
+    "cost": 8,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Focused"
+    ],
+    "venue_name": "Sweetwaters Coffee & Tea",
+    "address": "52 Halsey St, Newark, NJ 07102",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "planning allowance; prices vary by order, session, or rental",
+    "source_url": "https://www.sweetwaterscafe.com/nj-newark-hahne-bldg/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-54",
+    "kind": "activity",
+    "title": "Espresso break at Method Cafe",
+    "passage": "Pick an espresso or tea and take a short break at the café upstairs from Method Climbing.",
+    "minutes": 25,
+    "cost": 8,
+    "moods": [
+      "Relaxed",
+      "Curious",
+      "Social"
+    ],
+    "venue_name": "Method Cafe",
+    "address": "16 Lombardy St, Newark, NJ 07102",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "planning allowance; prices vary by order, session, or rental",
+    "source_url": "https://methodcafe.com/ourspace",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-55",
+    "kind": "activity",
+    "title": "Coffee and a bite at Sihana",
+    "passage": "Visit the Ironbound café for a coffee and a small breakfast or lunch item.",
+    "minutes": 40,
+    "cost": 18,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "venue_name": "Sihana Cafe",
+    "address": "71 Ferry St, Newark, NJ 07105",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 1.4,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "planning allowance; prices vary by order, session, or rental",
+    "source_url": "https://sihanacafe.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-56",
+    "kind": "activity",
+    "title": "Gallery break at Express Newark",
+    "passage": "Spend a short visit with one exhibition in the Hahne Building. Gallery hours vary, so check the gallery listing before heading out.",
+    "minutes": 30,
+    "cost": 0,
+    "moods": [
+      "Creative",
+      "Curious",
+      "Relaxed"
+    ],
+    "venue_name": "Express Newark",
+    "address": "54 Halsey St, 2nd floor, Newark, NJ 07102",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
+    "source_url": "https://expressnewark.org/plan-your-visit/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-57",
+    "kind": "activity",
+    "title": "One-gallery museum visit",
+    "passage": "Pick one gallery and spend time with a few works. The museum lists free general admission for students at Newark colleges and universities with valid ID.",
+    "minutes": 60,
+    "cost": 10,
+    "moods": [
+      "Creative",
+      "Curious",
+      "Focused"
+    ],
+    "venue_name": "The Newark Museum of Art",
+    "address": "49 Washington St, Newark, NJ 07102",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "published adult general admission; eligible Newark students may enter free with valid ID",
+    "source_url": "https://newarkmuseumart.org/visit/plan-your-visit/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-58",
+    "kind": "activity",
+    "title": "Browse books at the Main Library",
+    "passage": "Choose a subject you rarely read about and browse the Main Library for a short reading break.",
+    "minutes": 30,
+    "cost": 0,
+    "moods": [
+      "Relaxed",
+      "Focused",
+      "Curious"
+    ],
+    "venue_name": "Newark Public Library Main Branch",
+    "address": "5 Washington St, Newark, NJ 07102",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
+    "source_url": "https://www.prpl.npl.org/visit",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-59",
+    "kind": "activity",
+    "title": "Photo prompts at Military Park",
+    "passage": "Walk through the public park and take three photos inspired by shapes, textures, or colors.",
+    "minutes": 20,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Creative",
+      "Curious"
+    ],
+    "venue_name": "Military Park",
+    "address": "Broad St and Park Pl, Newark, NJ",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.7,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
+    "source_url": "https://www.newarkcityparks.org/military-park",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-60",
+    "kind": "activity",
+    "title": "Walk at Branch Brook Park",
+    "passage": "Start near the south end of the park and take an out-and-back walk, allowing time to return to the entrance.",
+    "minutes": 45,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Relaxed",
+      "Adventurous"
+    ],
+    "venue_name": "Branch Brook Park, south end",
+    "address": "Prudential Concert Grove, Clifton Ave entrance, Newark, NJ",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 1.1,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
+    "source_url": "https://essexcountyparks.org/parks/branch-brook-park",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-61",
+    "kind": "activity",
+    "title": "Try indoor bouldering at Method",
+    "passage": "Try a beginner-friendly indoor bouldering visit. Check day-pass and rental prices and review the gym’s first-visit guidance.",
+    "minutes": 90,
+    "cost": 40,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Focused",
+      "Social"
+    ],
+    "venue_name": "Method Climbing",
+    "address": "16 Lombardy St, Newark, NJ 07102",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 0.8,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "planning allowance; prices vary by order, session, or rental",
+    "source_url": "https://methodclimb.com/pricing",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-62",
+    "kind": "activity",
+    "title": "Public roller skate at Branch Brook",
+    "passage": "Choose a public skating session from the rink schedule. Check admission and rental costs for that specific session.",
+    "minutes": 90,
+    "cost": 25,
+    "moods": [
+      "Active",
+      "Social",
+      "Playful",
+      "Adventurous"
+    ],
+    "venue_name": "Branch Brook Park Roller Skating Center",
+    "address": "7th Ave and Clifton Ave, Newark, NJ 07104",
+    "location_origin": "NJIT campus, Newark",
+    "distance_miles": 1.1,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "planning allowance; prices vary by order, session, or rental",
+    "source_url": "https://www.unitedskates.com/branch-brook-park/plan-a-visit/",
+    "source_checked_on": "2026-12-05"
+  }
 ]

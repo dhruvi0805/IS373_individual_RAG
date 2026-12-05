@@ -45,15 +45,29 @@ def import_catalog():
     records = json.loads(raw)
     if len({row["id"] for row in records}) != len(records):
         raise ValueError("Source IDs must be unique.")
-    vectors = embed([f'{row["title"]}\n{row["passage"]}' for row in records], EMBED_MODEL)
+    texts = []
+    for row in records:
+        parts = [row["title"], row["passage"]]
+        if row.get("moods"):
+            parts.append("Moods: " + ", ".join(row["moods"]))
+        if row.get("venue_name"):
+            parts.append(row["venue_name"])
+        texts.append("\n".join(parts))
+    vectors = []
+    for offset in range(0, len(texts), 16):
+        batch = texts[offset:offset + 16]
+        embeddings = embed(batch, EMBED_MODEL)
+        if len(embeddings) != len(batch):
+            raise ValueError("Embedding response does not match the catalog batch.")
+        vectors.extend(embeddings)
     if len(vectors) != len(records) or len({len(vector) for vector in vectors}) != 1:
         raise ValueError("Embedding response does not match the catalog.")
     receipt = {
         "source": "corpus/catalog.json",
         "source_sha256": hashlib.sha256(raw).hexdigest(),
         "imported_at_utc": datetime.now(timezone.utc).isoformat(),
-        "corpus_version": 1,
-        "permission": "Original fictional records permitted for the class demo",
+        "corpus_version": 2,
+        "permission": "Original activity descriptions for the class demo. Real venue records link to public sources.",
         "embedding_model": EMBED_MODEL,
         "dimensions": len(vectors[0]),
         "stored_chunks": len(records),
