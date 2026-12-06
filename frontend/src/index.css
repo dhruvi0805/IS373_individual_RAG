@@ -253,8 +253,8 @@
 .mini-os i { width: 4px; height: 4px; }
 .mini-cta { justify-content: space-between; font-weight: 800; margin-top: auto; border-top: 1px solid #cddccb; }
 .mini-screen:hover:not(:disabled) .mini-cta { background: #cddfca; }
-.mini-content { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: clamp(5px, 1.5cqw, 13px); gap: clamp(2px, .7cqw, 5px); }
-.mini-icon { width: clamp(22px, 7cqw, 54px); aspect-ratio: 1; margin-bottom: 3px; border-radius: 50%; display: grid; place-items: center; font-size: clamp(12px, 4cqw, 30px); background: #dce8d8; color: #476349; }
+.mini-content { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; padding: clamp(5px, 1.5cqw, 13px); gap: clamp(2px, .7cqw, 5px); }
+.mini-icon { width: clamp(14px, 4.55cqw, 35px); aspect-ratio: 1; flex: none; margin-bottom: 2px; border-radius: 50%; display: grid; place-items: center; font-size: clamp(8px, 2.6cqw, 19.5px); background: #dce8d8; color: #476349; }
 .mini-content .micro { font-size: clamp(6px, 1.2cqw, 9px); color: #49654a; }
 .mini-content strong { font-size: clamp(13px, 3.6cqw, 28px); line-height: 1; letter-spacing: -.06em; font-weight: 800; }
 .mini-description, .mini-location, .mini-stats { font-size: clamp(7px, 1.48cqw, 11px); line-height: 1.35; color: #576653; }
