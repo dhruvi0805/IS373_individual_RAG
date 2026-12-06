@@ -33,7 +33,13 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "low_effort": "You can start with old magazines and scrap paper.",
+      "quiet": "You can arrange and cut the paper at your own pace.",
+      "hands_on": "You make the collage by cutting and arranging paper.",
+      "creative": "You choose the images and how to arrange them."
+    }
   },
   {
     "id": "ACT-02",
@@ -196,7 +202,13 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "You move gently through comfortable stretches while one song plays.",
+      "adjustable_effort": "You can choose between seated and standing movements.",
+      "easy_start": "Start by putting on one song.",
+      "gentle": "The card calls for comfortable, gentle stretches."
+    }
   },
   {
     "id": "ACT-13",
@@ -221,7 +233,12 @@
       "movement",
       "scored",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "game": "One player guesses while the others act out an everyday task.",
+      "social": "Everyone takes turns as the guesser or an actor.",
+      "playful": "The group acts out a simple everyday task together."
+    }
   },
   {
     "id": "ACT-14",
@@ -252,7 +269,12 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "quiet": "The task uses a few objects on a desk.",
+      "low_effort": "Begin with a few objects already on your desk.",
+      "hands_on": "Physically rearrange the objects by color or shape."
+    }
   },
   {
     "id": "ACT-17",
@@ -395,7 +417,13 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "curious": "Choose three tracks you have never heard.",
+      "novelty": "Each track gives you a new sound to explore.",
+      "focused": "Listen for one recognizable instrument or sound in each track.",
+      "easy_start": "Start by choosing three tracks to listen to."
+    }
   },
   {
     "id": "ACT-22",
@@ -427,7 +455,12 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "low_stimulation": "A word ladder gives you one small, quiet task at a time: change one letter to make another word.",
+      "quiet": "You can work through the word ladder quietly without a timer.",
+      "puzzle": "You have a clear puzzle goal: turn one word into another by changing a letter at a time."
+    }
   },
   {
     "id": "ACT-23",
@@ -1187,7 +1220,15 @@
       "small_group",
       "solo",
       "tea"
-    ]
+    ],
+    "receipt_context": {
+      "coffee": "Choose a coffee at Sweetwaters in the Hahne Building.",
+      "tea": "The activity card gives tea as an option.",
+      "focused": "Pair the drink with a short reading break.",
+      "social": "The card suggests meeting a friend for a drink.",
+      "relaxed": "The card suggests taking a short reading break over coffee or tea.",
+      "drink": "You can take a short drink break with coffee or tea."
+    }
   },
   {
     "id": "ACT-54",
@@ -1951,7 +1992,12 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 5,
     "source_url": "https://tecfest.njit.edu/njcep/life/off-campus-dining",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "food": "You can choose bubble tea or a cookie for a quick snack break.",
+      "snack": "A cookie gives you a quick bite between classes, with bubble tea as another option.",
+      "tea": "Bubble tea is one of the options for a short study break."
+    }
   },
   {
     "id": "ACT-81",
@@ -2078,7 +2124,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 12,
     "source_url": "https://ramengaminewark.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "food": "A bowl of ramen gives you a lunch option when you want more than a quick snack.",
+      "meal": "You can choose a bowl of tonkotsu ramen for lunch."
+    }
   },
   {
     "id": "ACT-85",

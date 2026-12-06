@@ -328,7 +328,7 @@
 .receipt-dialog .dialog-inner, .list-dialog .dialog-inner { display: block; }
 .receipt-dialog { max-width: 410px; border: 0; border-radius: 0; background: transparent; box-shadow: none; filter: drop-shadow(0 18px 24px #141b1570); scrollbar-width: thin; }
 .receipt-dialog .dialog-inner { padding-bottom: 8px; }
-.receipt-paper { position: relative; padding: 19px clamp(16px, 6%, 27px) 13px; border-radius: 3px 3px 0 0; background: #fdfef9; }
+.receipt-paper { font-size: 12px; line-height: 1.5; position: relative; padding: 19px clamp(16px, 6%, 27px) 13px; border-radius: 3px 3px 0 0; background: #fdfef9; }
 .receipt-paper::after { content: ""; position: absolute; inset: auto 0 -8px; height: 8px; background: #fdfef9; mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 0 / 16px 100% repeat-x; }
 .receipt-header { display: grid; place-items: center; gap: 3px; color: #283c29; }
 .receipt-header svg { font-size: 23px; }
@@ -343,13 +343,13 @@
 .receipt-item .micro { color: var(--green); }
 .receipt-item h3 { font-size: clamp(20px, 5.8vw, 27px); font-weight: 800; line-height: 1.1; letter-spacing: -.055em; }
 .receipt-item > strong, .receipt-total > strong { font: 600 15px/1 var(--mono); white-space: nowrap; }
-.receipt-description { margin: 5px 0 9px; color: var(--muted); font-size: 12px; }
+.receipt-description { margin: 5px 0 9px; color: var(--muted); }
 .receipt-total { margin-top: 11px; padding-top: 11px; border-top: 1px dashed #b7c5b4; font: 600 11px/1 var(--mono); letter-spacing: .05em; }
 .receipt-disclaimer { margin-top: 5px; color: var(--muted); font-size: 10px; }
 .receipt-mood { margin-top: 14px; padding: 10px 12px; border: 1px solid #d7e2d4; border-radius: 5px; background: #edf3ea; }
 .receipt-mood h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: #344e36; font-size: 13px; font-weight: 800; }
 .receipt-mood h3 svg { font-size: 17px; }
-.receipt-mood p { color: #41523f; font-size: 12px; line-height: 1.5; }
+.receipt-mood p { color: #41523f; }
 .receipt-mood .receipt-tags { margin-bottom: 3px; color: #3d5a40; font-weight: 800; }
 .receipt-paper .dialog-actions { margin-top: 12px; }
 .try-again { margin-top: 8px; }
@@ -413,3 +413,9 @@
 }
 .machine-error { padding: .5rem 1rem; color: #8d2025; font-weight: 700; }
 .receipt-mood a, .menu-actions a { text-decoration: underline; text-underline-offset: .2em; }
+
+.receipt-evidence { margin: 12px 0; border-top: 1px solid #dbe4d8; padding-top: 8px; }
+.receipt-evidence summary { cursor: pointer; font-weight: 750; }
+.receipt-evidence blockquote { margin: 8px 0; padding-left: 10px; border-left: 2px solid #98aa96; }
+.receipt-evidence ul { margin: 8px 0; padding-left: 18px; list-style: disc; }
+.receipt-evidence li + li { margin-top: 4px; }

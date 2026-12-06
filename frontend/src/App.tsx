@@ -36,7 +36,11 @@ type Activity = { id: string; name: string; wrapperName: string; description: st
 type BrowseResult = {
   retrieved: Card[]; browse_token: string; preference_notices?: string[]; empty_message?: string | null;
 };
-type Receipt = { answer: string; citation: { id: string; url: string } };
+type Receipt = {
+  answer: string;
+  citation: { id: string; url: string };
+  evidence?: { passage: string; notes: { trait: string; text: string }[] };
+};
 type Purchase = {
   activity: Activity; issuedAt: Date; token: string;
   status: "printing" | "ready" | "error" | "expired";
@@ -566,6 +570,15 @@ export default function App() {
           <h3><Icon name="smile" /> Why this pick fits</h3>
           {purchase.status === "printing" && <p role="status">Printing your recommendation…</p>}
           {purchase.receipt && <p>{purchase.receipt.answer}</p>}
+          {purchase.receipt?.evidence && <details className="receipt-evidence">
+            <summary>Source used</summary>
+            <blockquote>{purchase.receipt.evidence.passage}</blockquote>
+            {purchase.receipt.evidence.notes.length > 0 && <ul>
+              {purchase.receipt.evidence.notes.map(note => <li key={note.trait}>
+                <strong>{note.trait.replace(/_/g, " ")}</strong> {note.text}
+              </li>)}
+            </ul>}
+          </details>}
           {purchase.error && <p role="alert">{purchase.error}</p>}
           {purchase.status === "error" && <button className="text-button" onClick={() => void printReceipt(purchase)}>Retry receipt</button>}
           {purchase.status === "expired" && <button className="text-button" onClick={() => { setShowReceipt(false); edit(); }}>Stock the machine again</button>}
