@@ -29,9 +29,12 @@ type Sort = typeof sorts[number];
 type Card = {
   id: string; title: string; passage: string; minutes: number; cost: number;
   venue_name?: string; address?: string; source_url?: string; distance_miles?: number;
+  matched_keywords?: string[]; matched_presets?: string[]; matched_signals?: string[];
 };
-type Activity = { id: string; name: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number };
-type BrowseResult = { retrieved: Card[]; browse_token: string };
+type Activity = { id: string; name: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number; matches: string[] };
+type BrowseResult = {
+  retrieved: Card[]; browse_token: string; preference_notices?: string[]; empty_message?: string | null;
+};
 type Receipt = { answer: string; citation: { id: string; url: string } };
 type Purchase = {
   activity: Activity; issuedAt: Date; token: string;
@@ -50,14 +53,16 @@ function toActivity(card: Card): Activity {
     id: card.id, name: card.title, description: card.passage, time: card.minutes,
     price: card.cost, venue: card.venue_name, address: card.address,
     sourceUrl: card.source_url, miles: card.distance_miles,
+    matches: [...new Set([...(card.matched_presets ?? []), ...(card.matched_signals ?? []),
+      ...(card.matched_keywords ?? [])].map(match => match.replace(/_/g, " ")))],
     ...(packageDesigns[index % packageDesigns.length] ?? packageDesigns[0]),
   };
 }
 
 function query(prefs: Preferences) {
   return {
-    question: [prefs.moodNote.trim(), prefs.moods.join(", ")].filter(Boolean).join(". ").slice(0, 500)
-      || "Suggest an activity for a short break.",
+    mood_note: prefs.moodNote.trim(),
+    mood_presets: prefs.moods,
     minutes: minuteLimits[prefs.time],
     budget: budgetLimits[prefs.budget],
     max_distance_miles: distanceLimits[prefs.distance],
@@ -163,6 +168,8 @@ export default function App() {
   const [preferences, setPreferences] = useState<Preferences>(initial);
   const [sort, setSort] = useState<Sort>("Best match");
   const [browseToken, setBrowseToken] = useState("");
+  const [notices, setNotices] = useState<string[]>([]);
+  const [emptyMessage, setEmptyMessage] = useState("No matching snacks.");
   const [activities, setActivities] = useState<Activity[]>([]);
   const [seen, setSeen] = useState<Record<string, Activity>>({});
   const [error, setError] = useState("");
@@ -241,6 +248,8 @@ export default function App() {
       const result = await request<BrowseResult>("/browse", query(draft));
       const picks = result.retrieved.map(toActivity);
       setActivities(picks);
+      setNotices(result.preference_notices ?? []);
+      setEmptyMessage(result.empty_message ?? "No matching snacks.");
       setBrowseToken(result.browse_token);
       setSeen(current => ({ ...current, ...Object.fromEntries(picks.map(pick => [pick.id, pick])) }));
       setPreferences(draft);
@@ -385,7 +394,7 @@ export default function App() {
                   </div>;
                 })}
               </div>
-              {!ranked.length && stocked && <div className="glass-message">No matching snacks.<br /><button onClick={edit}>Edit preferences <Icon name="arrow" /></button></div>}
+              {!ranked.length && stocked && <div className="glass-message">{emptyMessage}<br /><button onClick={edit}>Edit preferences <Icon name="arrow" /></button></div>}
               {stage === "loading" && <div className="glass-message micro" role="status">STOCKING YOUR SHELVES…</div>}
             </div>
 
@@ -440,6 +449,7 @@ export default function App() {
                   <span className="mini-icon"><Icon name={stage === "loading" ? "machine" : inspected?.icon ?? "sliders"} /></span>
                   <small className="micro" role="status">{stage === "dispensing" ? "PRINTING RECEIPT…" : stage === "loading" ? "PROCESSING" : inspected ? "ON THE SHELF" : "YOUR PICKS"}</small>
                   <strong>{stage === "loading" ? "Getting your picks ready." : inspected?.name ?? "No exact matches."}</strong>
+                  {stocked && notices.length > 0 && <span className="mini-location">{notices.join(" ")}</span>}
                   <span className="mini-description">{stage === "loading" ? "One moment…" : inspected?.description ?? "Try widening your filters."}</span>
                   {stocked && inspected && <span className="mini-stats">{formatTime(inspected.time)} · {priceLabel(inspected.price)}</span>}
 
@@ -473,6 +483,7 @@ export default function App() {
         <span className="micro">FROM THE SHELF / {detail.id}</span>
         <h2>{detail.name}</h2><p>{detail.description}</p>
         <ActivityStats activity={detail} />
+        {detail.matches.length > 0 && <p className="match-note">Matches {detail.matches.slice(0, 5).join(", ")}</p>}
         {detail.address && <p className="location"><Icon name="pin" /> {detail.address}</p>}
         {detail.sourceUrl && <p><a className="underline" href={detail.sourceUrl} target="_blank" rel="noreferrer">Visit venue website</a></p>}
         {error && <p role="alert" className="machine-error">{error}</p>}

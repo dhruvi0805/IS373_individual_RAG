@@ -20,7 +20,20 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Remote or at your starting point"
+    "location_type": "Remote or at your starting point",
+    "traits": [
+      "easy_to_stop",
+      "familiar",
+      "gentle",
+      "hands_on",
+      "indoor",
+      "low_effort",
+      "low_stimulation",
+      "quiet",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-02",
@@ -37,7 +50,14 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.1,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "conversation",
+      "hands_on",
+      "indoor",
+      "seated",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-03",
@@ -54,7 +74,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "adjustable_effort",
+      "change_of_setting",
+      "easy_start",
+      "movement",
+      "outdoor",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-04",
@@ -71,7 +100,14 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.3,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "hands_on",
+      "indoor",
+      "quiet",
+      "seated",
+      "solo"
+    ]
   },
   {
     "id": "ACT-05",
@@ -88,7 +124,22 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.4,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "easy_start",
+      "easy_to_stop",
+      "familiar",
+      "gentle",
+      "hands_on",
+      "indoor",
+      "low_effort",
+      "low_stimulation",
+      "quiet",
+      "seated",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-06",
@@ -105,41 +156,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.5,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-07",
-    "kind": "activity",
-    "title": "Tiny comic relay",
-    "passage": "Take turns adding panels to a four-panel comic. Each person gets one minute per panel, so quick sketches work.",
-    "minutes": 15,
-    "cost": 0,
-    "moods": [
-      "Creative",
-      "Playful",
-      "Social"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.6,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-08",
-    "kind": "activity",
-    "title": "Five-senses scavenger hunt",
-    "passage": "Notice one detail for each sense you can comfortably use. Write down the three most unexpected observations.",
-    "minutes": 10,
-    "cost": 0,
-    "moods": [
-      "Curious",
-      "Relaxed",
-      "Focused"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.7,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "easy_to_stop",
+      "hands_on",
+      "indoor",
+      "low_effort",
+      "novelty",
+      "seated",
+      "solo"
+    ]
   },
   {
     "id": "ACT-09",
@@ -156,59 +182,21 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.8,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-10",
-    "kind": "activity",
-    "title": "Minute-to-win-it sock toss",
-    "passage": "Roll socks into soft balls and toss them into a laundry basket. Take turns and change the distance after each round.",
-    "minutes": 10,
-    "cost": 0,
-    "moods": [
-      "Active",
-      "Playful",
-      "Social"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.9,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-11",
-    "kind": "activity",
-    "title": "Doorway dance break",
-    "passage": "Pick two unfamiliar songs and invent a move for each chorus. Leave enough room to move comfortably.",
-    "minutes": 10,
-    "cost": 0,
-    "moods": [
-      "Active",
-      "Playful",
-      "Adventurous"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Remote or at your starting point"
-  },
-  {
-    "id": "ACT-12",
-    "kind": "activity",
-    "title": "Texture photo bingo",
-    "passage": "Walk around your home and photograph five textures, such as something smooth, shiny, or patterned.",
-    "minutes": 15,
-    "cost": 0,
-    "moods": [
-      "Active",
-      "Creative",
-      "Curious",
-      "Adventurous"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.1,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "adjustable_effort",
+      "easy_start",
+      "easy_to_stop",
+      "familiar",
+      "gentle",
+      "indoor",
+      "low_effort",
+      "low_stimulation",
+      "movement",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-13",
@@ -225,7 +213,15 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "game",
+      "indoor",
+      "movement",
+      "scored",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-14",
@@ -242,41 +238,21 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.3,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-15",
-    "kind": "activity",
-    "title": "Paper tower challenge",
-    "passage": "Use scrap paper to make a freestanding tower. Try two folding methods and compare which holds up better.",
-    "minutes": 15,
-    "cost": 0,
-    "moods": [
-      "Focused",
-      "Creative",
-      "Playful"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.4,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-16",
-    "kind": "activity",
-    "title": "Two-minute trivia swap",
-    "passage": "Each player makes up three questions about a favorite subject. Trade questions and explain the surprising answers.",
-    "minutes": 10,
-    "cost": 0,
-    "moods": [
-      "Social",
-      "Curious",
-      "Focused"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.5,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "easy_to_stop",
+      "familiar",
+      "gentle",
+      "hands_on",
+      "indoor",
+      "low_effort",
+      "low_stimulation",
+      "quiet",
+      "seated",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-17",
@@ -293,7 +269,15 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.6,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "conversation",
+      "game",
+      "indoor",
+      "novelty",
+      "seated",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-18",
@@ -310,7 +294,17 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.7,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "hands_on",
+      "indoor",
+      "learning",
+      "novelty",
+      "quiet",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-19",
@@ -327,7 +321,20 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.8,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "adjustable_effort",
+      "change_of_setting",
+      "easy_start",
+      "familiar",
+      "gentle",
+      "movement",
+      "novelty",
+      "outdoor",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-20",
@@ -344,7 +351,18 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.9,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "easy_start",
+      "easy_to_stop",
+      "game",
+      "indoor",
+      "movement",
+      "novelty",
+      "scored",
+      "solo"
+    ]
   },
   {
     "id": "ACT-21",
@@ -361,7 +379,23 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Remote or at your starting point"
+    "location_type": "Remote or at your starting point",
+    "traits": [
+      "easy_start",
+      "easy_to_stop",
+      "familiar",
+      "gentle",
+      "indoor",
+      "learning",
+      "low_effort",
+      "low_stimulation",
+      "novelty",
+      "quiet",
+      "seated",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-22",
@@ -378,7 +412,22 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.1,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "easy_start",
+      "easy_to_stop",
+      "game",
+      "indoor",
+      "low_effort",
+      "low_stimulation",
+      "puzzle",
+      "quiet",
+      "seated",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-23",
@@ -395,58 +444,17 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-24",
-    "kind": "activity",
-    "title": "Kitchen percussion remix",
-    "passage": "Tap a simple rhythm on safe household objects. Try weaving two patterns together or record a short clip.",
-    "minutes": 20,
-    "cost": 0,
-    "moods": [
-      "Creative",
-      "Active",
-      "Playful"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.3,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-25",
-    "kind": "activity",
-    "title": "Indoor landmark walk",
-    "passage": "Make a loop through a building you can access. Pick three recognizable landmarks and sketch a route afterward.",
-    "minutes": 25,
-    "cost": 0,
-    "moods": [
-      "Active",
-      "Adventurous",
-      "Curious"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.4,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
-  },
-  {
-    "id": "ACT-26",
-    "kind": "activity",
-    "title": "Story in six cards",
-    "passage": "Write six short prompts on scrap paper. Shuffle them and collaboratively tell a story that uses them in order.",
-    "minutes": 25,
-    "cost": 0,
-    "moods": [
-      "Creative",
-      "Social",
-      "Focused"
-    ],
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 0.5,
-    "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "conversation",
+      "familiar",
+      "gentle",
+      "hands_on",
+      "indoor",
+      "low_effort",
+      "seated",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-27",
@@ -463,7 +471,18 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.6,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "game",
+      "hands_on",
+      "indoor",
+      "puzzle",
+      "quiet",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-28",
@@ -480,7 +499,20 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.7,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "easy_to_stop",
+      "gentle",
+      "hands_on",
+      "indoor",
+      "learning",
+      "low_effort",
+      "low_stimulation",
+      "novelty",
+      "quiet",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-29",
@@ -497,7 +529,18 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.8,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "conversation",
+      "familiar",
+      "food",
+      "game",
+      "indoor",
+      "novelty",
+      "seated",
+      "small_group",
+      "snack"
+    ]
   },
   {
     "id": "ACT-30",
@@ -514,7 +557,15 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 1.5,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "adjustable_effort",
+      "change_of_setting",
+      "movement",
+      "novelty",
+      "outdoor",
+      "solo"
+    ]
   },
   {
     "id": "ACT-31",
@@ -531,7 +582,17 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 2.4,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "adjustable_effort",
+      "challenge",
+      "game",
+      "hands_on",
+      "indoor",
+      "movement",
+      "scored",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-32",
@@ -548,7 +609,15 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.1,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "hands_on",
+      "indoor",
+      "quiet",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-33",
@@ -565,7 +634,22 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "easy_start",
+      "easy_to_stop",
+      "familiar",
+      "gentle",
+      "hands_on",
+      "indoor",
+      "low_effort",
+      "low_stimulation",
+      "quiet",
+      "seated",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-34",
@@ -582,7 +666,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.3,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "change_of_setting",
+      "indoor",
+      "learning",
+      "novelty",
+      "quiet",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-35",
@@ -600,7 +693,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.4,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "game",
+      "hands_on",
+      "indoor",
+      "novelty",
+      "puzzle",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-36",
@@ -617,7 +719,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 1.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "conversation",
+      "game",
+      "hands_on",
+      "indoor",
+      "novelty",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-37",
@@ -634,7 +745,20 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.6,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "easy_to_stop",
+      "gentle",
+      "hands_on",
+      "indoor",
+      "learning",
+      "low_effort",
+      "low_stimulation",
+      "quiet",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-38",
@@ -651,7 +775,19 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.7,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "conversation",
+      "drink",
+      "indoor",
+      "learning",
+      "low_effort",
+      "novelty",
+      "quiet",
+      "seated",
+      "small_group",
+      "tea"
+    ]
   },
   {
     "id": "ACT-39",
@@ -668,7 +804,15 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.8,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "game",
+      "indoor",
+      "scored",
+      "seated",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-40",
@@ -685,7 +829,17 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.9,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "adjustable_effort",
+      "challenge",
+      "game",
+      "hands_on",
+      "movement",
+      "outdoor",
+      "scored",
+      "solo"
+    ]
   },
   {
     "id": "ACT-41",
@@ -702,7 +856,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Remote or at your starting point"
+    "location_type": "Remote or at your starting point",
+    "traits": [
+      "hands_on",
+      "indoor",
+      "learning",
+      "novelty",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-42",
@@ -719,7 +882,18 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 3.4,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "conversation",
+      "food",
+      "hands_on",
+      "indoor",
+      "learning",
+      "meal",
+      "novelty",
+      "small_group",
+      "solo"
+    ]
   },
   {
     "id": "ACT-43",
@@ -736,7 +910,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "game",
+      "hands_on",
+      "indoor",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-44",
@@ -753,7 +936,15 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 4.1,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "hands_on",
+      "indoor",
+      "quiet",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-45",
@@ -770,7 +961,17 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.4,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "game",
+      "hands_on",
+      "indoor",
+      "puzzle",
+      "seated",
+      "small_group",
+      "solo"
+    ]
   },
   {
     "id": "ACT-46",
@@ -787,7 +988,17 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 5.6,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "change_of_setting",
+      "conversation",
+      "food",
+      "meal",
+      "movement",
+      "novelty",
+      "outdoor",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-47",
@@ -804,7 +1015,14 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 7.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "hands_on",
+      "indoor",
+      "learning",
+      "solo"
+    ]
   },
   {
     "id": "ACT-48",
@@ -822,7 +1040,13 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.7,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "change_of_setting",
+      "crowd",
+      "indoor",
+      "movement"
+    ]
   },
   {
     "id": "ACT-49",
@@ -840,7 +1064,18 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 0.8,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "conversation",
+      "game",
+      "hands_on",
+      "indoor",
+      "novelty",
+      "puzzle",
+      "seated",
+      "small_group"
+    ]
   },
   {
     "id": "ACT-50",
@@ -857,7 +1092,16 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 8.3,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "hands_on",
+      "indoor",
+      "learning",
+      "quiet",
+      "seated",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-51",
@@ -875,7 +1119,14 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 4.7,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "challenge",
+      "change_of_setting",
+      "indoor",
+      "movement",
+      "solo"
+    ]
   },
   {
     "id": "ACT-52",
@@ -893,7 +1144,15 @@
     "location_origin": "NJIT campus, Newark",
     "distance_miles": 11.2,
     "distance_basis": "fictional one-way estimate",
-    "location_type": "Fictional activity location"
+    "location_type": "Fictional activity location",
+    "traits": [
+      "change_of_setting",
+      "hands_on",
+      "movement",
+      "novelty",
+      "outdoor",
+      "solo"
+    ]
   },
   {
     "id": "ACT-53",
@@ -915,7 +1174,20 @@
     "location_type": "Real venue",
     "cost_basis": "planning allowance; prices vary by order, session, or rental",
     "source_url": "https://www.sweetwaterscafe.com/nj-newark-hahne-bldg/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "change_of_setting",
+      "coffee",
+      "conversation",
+      "drink",
+      "indoor",
+      "low_effort",
+      "seated",
+      "short_reset",
+      "small_group",
+      "solo",
+      "tea"
+    ]
   },
   {
     "id": "ACT-54",
@@ -937,29 +1209,20 @@
     "location_type": "Real venue",
     "cost_basis": "planning allowance; prices vary by order, session, or rental",
     "source_url": "https://methodcafe.com/ourspace",
-    "source_checked_on": "2026-12-05"
-  },
-  {
-    "id": "ACT-55",
-    "kind": "activity",
-    "title": "Coffee and a bite at Sihana",
-    "passage": "Visit the Ironbound café for a coffee and a small breakfast or lunch item.",
-    "minutes": 40,
-    "cost": 18,
-    "moods": [
-      "Relaxed",
-      "Social",
-      "Curious"
-    ],
-    "venue_name": "Sihana Cafe",
-    "address": "71 Ferry St, Newark, NJ 07105",
-    "location_origin": "NJIT campus, Newark",
-    "distance_miles": 1.4,
-    "distance_basis": "rough one-way planning estimate; not a measured route",
-    "location_type": "Real venue",
-    "cost_basis": "planning allowance; prices vary by order, session, or rental",
-    "source_url": "https://sihanacafe.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "change_of_setting",
+      "coffee",
+      "conversation",
+      "drink",
+      "indoor",
+      "low_effort",
+      "seated",
+      "short_reset",
+      "small_group",
+      "solo",
+      "tea"
+    ]
   },
   {
     "id": "ACT-56",
@@ -981,7 +1244,17 @@
     "location_type": "Real venue",
     "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
     "source_url": "https://expressnewark.org/plan-your-visit/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "change_of_setting",
+      "easy_to_stop",
+      "indoor",
+      "learning",
+      "novelty",
+      "quiet",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-57",
@@ -1003,7 +1276,17 @@
     "location_type": "Real venue",
     "cost_basis": "published adult general admission; eligible Newark students may enter free with valid ID",
     "source_url": "https://newarkmuseumart.org/visit/plan-your-visit/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "change_of_setting",
+      "indoor",
+      "learning",
+      "novelty",
+      "quiet",
+      "self_paced",
+      "solo",
+      "wheelchair_accessible"
+    ]
   },
   {
     "id": "ACT-58",
@@ -1025,7 +1308,19 @@
     "location_type": "Real venue",
     "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
     "source_url": "https://www.prpl.npl.org/visit",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "change_of_setting",
+      "easy_to_stop",
+      "gentle",
+      "indoor",
+      "learning",
+      "low_effort",
+      "low_stimulation",
+      "quiet",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-59",
@@ -1047,7 +1342,19 @@
     "location_type": "Real venue",
     "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
     "source_url": "https://www.newarkcityparks.org/military-park",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "adjustable_effort",
+      "change_of_setting",
+      "easy_start",
+      "easy_to_stop",
+      "movement",
+      "novelty",
+      "outdoor",
+      "self_paced",
+      "short_reset",
+      "solo"
+    ]
   },
   {
     "id": "ACT-60",
@@ -1069,7 +1376,18 @@
     "location_type": "Real venue",
     "cost_basis": "free self-guided activity; excludes optional purchases and transportation",
     "source_url": "https://essexcountyparks.org/parks/branch-brook-park",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "adjustable_effort",
+      "change_of_setting",
+      "easy_start",
+      "gentle",
+      "movement",
+      "novelty",
+      "outdoor",
+      "self_paced",
+      "solo"
+    ]
   },
   {
     "id": "ACT-61",
@@ -1092,7 +1410,16 @@
     "location_type": "Real venue",
     "cost_basis": "planning allowance; prices vary by order, session, or rental",
     "source_url": "https://methodclimb.com/pricing",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "adjustable_effort",
+      "challenge",
+      "change_of_setting",
+      "indoor",
+      "learning",
+      "movement",
+      "solo"
+    ]
   },
   {
     "id": "ACT-62",
@@ -1115,6 +1442,914 @@
     "location_type": "Real venue",
     "cost_basis": "planning allowance; prices vary by order, session, or rental",
     "source_url": "https://www.unitedskates.com/branch-brook-park/plan-a-visit/",
+    "source_checked_on": "2026-12-05",
+    "traits": [
+      "challenge",
+      "change_of_setting",
+      "crowd",
+      "indoor",
+      "movement",
+      "solo"
+    ]
+  },
+  {
+    "id": "ACT-63",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Learn a card magic trick",
+    "passage": "Use a standard deck to practice one beginner card trick from a tutorial, then try performing it for someone. Free if you already have cards.",
+    "minutes": 20,
+    "cost": 5,
+    "moods": [
+      "Creative",
+      "Playful",
+      "Focused"
+    ],
+    "traits": [
+      "challenge",
+      "hands_on",
+      "indoor",
+      "learning",
+      "seated",
+      "solo"
+    ],
+    "distance_miles": 0,
+    "distance_basis": "at your starting point",
+    "location_type": "Remote or at your starting point",
+    "cost_basis": "estimated supplies cost; free if already owned"
+  },
+  {
+    "id": "ACT-64",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Practice a salsa footwork combo",
+    "passage": "Use a beginner tutorial to practice the basic salsa step and right turn in a clear space. Try linking them into a short combo.",
+    "minutes": 15,
+    "cost": 0,
+    "moods": [
+      "Active",
+      "Playful",
+      "Focused"
+    ],
+    "traits": [
+      "adjustable_effort",
+      "easy_start",
+      "indoor",
+      "learning",
+      "movement",
+      "solo"
+    ],
+    "distance_miles": 0,
+    "distance_basis": "at your starting point",
+    "location_type": "Remote or at your starting point",
+    "cost_basis": "free with supplies already available"
+  },
+  {
+    "id": "ACT-65",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Practice on a clear training lock",
+    "passage": "Try a tactile puzzle with a clear lock designed for practice. Use your own training lock and its accompanying instructions.",
+    "minutes": 25,
+    "cost": 15,
+    "moods": [
+      "Focused",
+      "Curious"
+    ],
+    "traits": [
+      "challenge",
+      "hands_on",
+      "indoor",
+      "puzzle",
+      "seated",
+      "solo"
+    ],
+    "distance_miles": 0,
+    "distance_basis": "at your starting point",
+    "location_type": "Remote or at your starting point",
+    "cost_basis": "estimated supplies cost; free if already owned"
+  },
+  {
+    "id": "ACT-66",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Beginner salsa class at Smiling David’s",
+    "passage": "Check the studio’s schedule for an adult salsa class and confirm the session length and drop-in price before visiting.",
+    "minutes": 60,
+    "cost": 25,
+    "moods": [
+      "Active",
+      "Social",
+      "Adventurous"
+    ],
+    "traits": [
+      "indoor",
+      "learning",
+      "movement",
+      "small_group"
+    ],
+    "distance_miles": 2,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "Smiling David’s Dance School",
+    "address": "Newark, NJ",
+    "source_url": "https://smilingdavid.net/schedule-%26-events",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-67",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Intro to wheel throwing at Mud Clay Studio",
+    "passage": "Book a one-time introductory pottery-wheel workshop at the Montclair studio. Check the workshop listing for included materials and firing.",
+    "minutes": 150,
+    "cost": 105,
+    "moods": [
+      "Creative",
+      "Focused",
+      "Social"
+    ],
+    "traits": [
+      "hands_on",
+      "indoor",
+      "learning",
+      "seated"
+    ],
+    "distance_miles": 6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "Mud Clay Studio",
+    "address": "Montclair, NJ",
+    "source_url": "https://mudclaystudio.com/what-can-u-do-at-mud",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-68",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Pottery wheel class at Clay by Indigo Road",
+    "passage": "Look for a beginner-friendly ceramics session at the South Orange studio and verify that it covers the wheel before booking.",
+    "minutes": 120,
+    "cost": 85,
+    "moods": [
+      "Creative",
+      "Focused",
+      "Curious"
+    ],
+    "traits": [
+      "hands_on",
+      "indoor",
+      "learning",
+      "seated"
+    ],
+    "distance_miles": 5,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "Clay by Indigo Road",
+    "address": "South Orange, NJ",
+    "source_url": "https://www.indigoroadstudio.com/classes-at-clay",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-69",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Board games at Victory Point",
+    "passage": "Rent table space and pick a deduction, strategy, or cooperative game from the store’s library.",
+    "minutes": 90,
+    "cost": 10,
+    "moods": [
+      "Playful",
+      "Social",
+      "Focused"
+    ],
+    "traits": [
+      "challenge",
+      "conversation",
+      "game",
+      "indoor",
+      "puzzle",
+      "seated",
+      "small_group"
+    ],
+    "distance_miles": 8.5,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "published per-person table fee",
+    "venue_name": "Victory Point",
+    "address": "112 Brunswick St, Jersey City, NJ",
+    "source_url": "https://www.victorypointjc.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-70",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Indoor skydiving at iFLY Paramus",
+    "passage": "Review the venue’s first-time flight packages and set aside time for check-in and the briefing. The flight package and any offers vary.",
+    "minutes": 120,
+    "cost": 90,
+    "moods": [
+      "Active",
+      "Adventurous",
+      "Curious"
+    ],
+    "traits": [
+      "indoor",
+      "movement",
+      "novelty"
+    ],
+    "distance_miles": 12,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "iFLY Paramus",
+    "address": "Paramus, NJ",
+    "source_url": "https://www.iflyworld.com/paramus",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-71",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Pour a custom candle at ReWax and UnWine",
+    "passage": "Choose a scent and make a candle at a scheduled Jersey City workshop. Check whether the booking includes the vessel and materials.",
+    "minutes": 75,
+    "cost": 60,
+    "moods": [
+      "Creative",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "hands_on",
+      "indoor",
+      "learning",
+      "small_group"
+    ],
+    "distance_miles": 9,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "ReWax and UnWine",
+    "address": "Jersey City, NJ",
+    "source_url": "https://www.rewaxandunwinejerseycity.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-72",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Try a rug tufting workshop at BabaBoogs",
+    "passage": "Check the Jersey City studio’s workshop calendar for an introduction to rug tufting and confirm the project size, class length, and price.",
+    "minutes": 180,
+    "cost": 100,
+    "moods": [
+      "Creative",
+      "Focused",
+      "Curious"
+    ],
+    "traits": [
+      "challenge",
+      "hands_on",
+      "indoor",
+      "learning"
+    ],
+    "distance_miles": 9,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "BabaBoogs",
+    "address": "Jersey City, NJ",
+    "source_url": "https://bababoogs.com/pages/events",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-73",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Try a supervised axe-throwing lane",
+    "passage": "Book a supervised recreational lane in Montclair and check the venue’s age, footwear, and reservation rules.",
+    "minutes": 60,
+    "cost": 35,
+    "moods": [
+      "Active",
+      "Social",
+      "Adventurous"
+    ],
+    "traits": [
+      "challenge",
+      "game",
+      "indoor",
+      "small_group"
+    ],
+    "distance_miles": 6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "Axe Throwing New Jersey",
+    "address": "Montclair, NJ",
+    "source_url": "https://axethrowingnewjersey.com/contact",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-74",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Book a salt-room session at The Salt Cavern",
+    "passage": "Check current availability and pricing for a quiet seated salt-room visit.",
+    "minutes": 45,
+    "cost": 45,
+    "moods": [
+      "Relaxed",
+      "Curious"
+    ],
+    "traits": [
+      "indoor",
+      "low_effort",
+      "quiet",
+      "seated"
+    ],
+    "distance_miles": 10,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "The Salt Cavern",
+    "address": "658 Allwood Rd, Clifton, NJ",
+    "source_url": "https://thesaltcavern.com/services/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-75",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Book an infrared sauna session at The Salt Cavern",
+    "passage": "Check the venue’s session duration, availability, price, and participation guidance before booking.",
+    "minutes": 45,
+    "cost": 45,
+    "moods": [
+      "Relaxed",
+      "Curious"
+    ],
+    "traits": [
+      "indoor",
+      "low_effort",
+      "quiet",
+      "seated"
+    ],
+    "distance_miles": 10,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "The Salt Cavern",
+    "address": "658 Allwood Rd, Clifton, NJ",
+    "source_url": "https://thesaltcavern.com/services/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-76",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Try recreational archery at Oak Ridge Park",
+    "passage": "Check Union County’s range requirements and current instruction options before planning a recreational visit.",
+    "minutes": 60,
+    "cost": 40,
+    "moods": [
+      "Focused",
+      "Active",
+      "Adventurous"
+    ],
+    "traits": [
+      "challenge",
+      "learning",
+      "outdoor"
+    ],
+    "distance_miles": 15,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "Union County Archery Range",
+    "address": "Oak Ridge Park, Clark, NJ",
+    "source_url": "https://ucnj.org/parks-recreation/archery/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-77",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Try a beginner kickboxing class in Union",
+    "passage": "Contact the gym about a beginner class, what equipment to bring, and available trial options.",
+    "minutes": 60,
+    "cost": 40,
+    "moods": [
+      "Active",
+      "Focused",
+      "Adventurous"
+    ],
+    "traits": [
+      "challenge",
+      "indoor",
+      "learning",
+      "movement"
+    ],
+    "distance_miles": 8,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "AllStar Martial Arts",
+    "address": "Union, NJ",
+    "source_url": "https://allstarbjj.com/kickboxing/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-78",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Play arcade or VR games at American Dream",
+    "passage": "Check the In The Game venue’s current attractions and prices, then pick an available arcade or virtual reality game.",
+    "minutes": 75,
+    "cost": 45,
+    "moods": [
+      "Playful",
+      "Social",
+      "Adventurous"
+    ],
+    "traits": [
+      "challenge",
+      "game",
+      "indoor",
+      "novelty",
+      "small_group"
+    ],
+    "distance_miles": 11,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "In The Game",
+    "address": "American Dream, East Rutherford, NJ",
+    "source_url": "https://www.americandream.com/venue/in-the-game",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-79",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "See a comedy show in Montclair",
+    "passage": "Check the Wellmont calendar for a comedy show and compare ticket fees and showtimes. Prices depend on the performance.",
+    "minutes": 120,
+    "cost": 45,
+    "moods": [
+      "Playful",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "indoor",
+      "novelty",
+      "seated"
+    ],
+    "distance_miles": 6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "per-person planning allowance; confirm current prices and availability",
+    "venue_name": "The Wellmont Theater",
+    "address": "5 Seymour St, Montclair, NJ",
+    "source_url": "https://wellmonttheater.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-80",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Bubble tea at Intrinsic Cafe",
+    "passage": "Pick a bubble tea or a cookie for a quick study break. Check the current menu for flavors.",
+    "minutes": 20,
+    "cost": 10,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "cold_drink",
+      "drink",
+      "food",
+      "indoor",
+      "seated",
+      "small_group",
+      "snack",
+      "tea"
+    ],
+    "venue_name": "Intrinsic Cafe",
+    "address": "5 Sussex Ave, Newark, NJ",
+    "distance_miles": 0.2,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 5,
+    "source_url": "https://tecfest.njit.edu/njcep/life/off-campus-dining",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-81",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Espresso and a pastry at Black Swan",
+    "passage": "Try an espresso drink such as a cortado, or pair a drink with a pastry if available.",
+    "minutes": 20,
+    "cost": 11,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "coffee",
+      "drink",
+      "food",
+      "indoor",
+      "seated",
+      "small_group",
+      "snack"
+    ],
+    "venue_name": "Black Swan Espresso",
+    "address": "93 Halsey St, Newark, NJ",
+    "distance_miles": 0.6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 6,
+    "source_url": "https://downtownnewark.com/eat/black-swan-espresso/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-82",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Chai and a treat at Qaalii’s",
+    "passage": "Look for Yemeni-style chai or coffee, and check the pastry case for a dessert.",
+    "minutes": 25,
+    "cost": 12,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "coffee",
+      "drink",
+      "food",
+      "indoor",
+      "seated",
+      "small_group",
+      "snack",
+      "tea"
+    ],
+    "venue_name": "Qaalii’s Cafe",
+    "address": "41 Halsey St, Newark, NJ",
+    "distance_miles": 0.6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 5,
+    "source_url": "https://newarkartsandeducation.com/directory/qaaliis-cafe/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-83",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Custard tart at Teixeira’s Bakery",
+    "passage": "Pick a Portuguese custard tart and consider pairing it with coffee or a galão.",
+    "minutes": 25,
+    "cost": 10,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "coffee",
+      "drink",
+      "food",
+      "indoor",
+      "seated",
+      "small_group",
+      "snack"
+    ],
+    "venue_name": "Teixeira’s Bakery",
+    "address": "186 Ferry St, Newark, NJ",
+    "distance_miles": 1.8,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 5,
+    "source_url": "https://teixeirasbakery.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-84",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Ramen lunch at Ramen Gami",
+    "passage": "Choose a bowl of ramen, such as tonkotsu, or check the menu for gyoza and sushi rolls.",
+    "minutes": 40,
+    "cost": 22,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "Ramen Gami",
+    "address": "1 Sussex Ave, Newark, NJ",
+    "distance_miles": 0.2,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 12,
+    "source_url": "https://ramengaminewark.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-85",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Fat sandwich at RU Hungry",
+    "passage": "Try a Fat Cat or Fat Darrell sandwich and check the menu for available sizes and sides.",
+    "minutes": 35,
+    "cost": 15,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "RU Hungry",
+    "address": "164 University Ave, Newark, NJ",
+    "distance_miles": 0.3,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 12,
+    "source_url": "https://www.ruhungry.net/contact",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-86",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Turkish lunch at Anaya’s",
+    "passage": "Look for a gyro wrap or kebab platter. Confirm the current storefront and menu before going.",
+    "minutes": 40,
+    "cost": 19,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "Anaya’s Turkish Grill",
+    "address": "160 University Ave, Newark, NJ",
+    "distance_miles": 0.3,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 10,
+    "source_url": "https://www.bringmethat.com/t/nj/newark/07102/anayas-turkish-grill",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-87",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Pizza lunch at Giovanni",
+    "passage": "Pick a couple of pizza slices or check the menu for a chicken parmigiana sub or pasta.",
+    "minutes": 35,
+    "cost": 15,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "Giovanni Pizza & Grill",
+    "address": "191 Central Ave, Newark, NJ",
+    "distance_miles": 0.1,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 6,
+    "source_url": "https://www.giovannipizzamenu.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-88",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Falafel lunch at The Green Chicpea",
+    "passage": "Choose a falafel pita or check the menu for a shawarma wrap and salads.",
+    "minutes": 40,
+    "cost": 20,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "The Green Chicpea",
+    "address": "59 Halsey St, Newark, NJ",
+    "distance_miles": 0.6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 14,
+    "source_url": "https://www.halseynwk.com/places/the-green-chicpea",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-89",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Cuban lunch at La Cocina",
+    "passage": "Try a pressed Cuban sandwich or look for roast pork with a side of plantains.",
+    "minutes": 40,
+    "cost": 18,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "La Cocina",
+    "address": "61 New St, Newark, NJ",
+    "distance_miles": 0.5,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 12,
+    "source_url": "https://www.lacocinanewark.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-90",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Thai lunch at 9 Thai Cuisine",
+    "passage": "Choose Pad Thai or a curry, with Thai iced tea if you want a drink.",
+    "minutes": 45,
+    "cost": 22,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "drink",
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group",
+      "tea"
+    ],
+    "venue_name": "9 Thai Cuisine",
+    "address": "59 New St, Newark, NJ",
+    "distance_miles": 0.5,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 13,
+    "source_url": "https://www.9thaicuisinenj.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-91",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Mofongo at Taino’s Kitchen Downtown",
+    "passage": "Look for a mofongo with pork or shrimp and check the current menu for fritters or other starters.",
+    "minutes": 75,
+    "cost": 28,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "Taino’s Kitchen Downtown",
+    "address": "85 Halsey St, Newark, NJ",
+    "distance_miles": 0.6,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 18,
+    "source_url": "https://www.tainosdowntown.com/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-93",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Burger or wings at McGovern’s Tavern",
+    "passage": "Order a pub burger or wings and check the kitchen hours before heading over.",
+    "minutes": 75,
+    "cost": 25,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "McGovern’s Tavern",
+    "address": "58–60 New St, Newark, NJ",
+    "distance_miles": 0.5,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 15,
+    "source_url": "https://www.mcgovernstavern.com/index.php/food/",
+    "source_checked_on": "2026-12-05"
+  },
+  {
+    "id": "ACT-94",
+    "kind": "activity",
+    "location_origin": "NJIT campus, Newark",
+    "title": "Portuguese barbecue at Ferry Street Barbecue",
+    "passage": "Choose grilled chicken or ribs with sides. Sharing a plate may reduce the cost per person.",
+    "minutes": 75,
+    "cost": 30,
+    "moods": [
+      "Relaxed",
+      "Social",
+      "Curious"
+    ],
+    "traits": [
+      "food",
+      "indoor",
+      "meal",
+      "seated",
+      "small_group"
+    ],
+    "venue_name": "Ferry Street Barbecue",
+    "address": "89 Ferry St, Newark, NJ",
+    "distance_miles": 1.4,
+    "distance_basis": "rough one-way planning estimate; not a measured route",
+    "location_type": "Real venue",
+    "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
+    "cost_estimate_low": 18,
+    "source_url": "https://www.restaurantji.com/nj/newark/ferry-street-barbecue-/",
     "source_checked_on": "2026-12-05"
   }
 ]

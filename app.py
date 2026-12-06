@@ -16,6 +16,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
+from mood_search import analyze, eligible_for_mood, preference_notices, profile
+
 ROOT = Path(__file__).resolve().parent
 FRONTEND = ROOT / "frontend/dist"
 SOURCE = ROOT / "corpus/catalog.json"
@@ -26,6 +28,10 @@ MIN_SIMILARITY = 0.20
 ANSWER_MODEL = os.getenv("ANSWER_MODEL", "qwen2.5:0.5b")
 BROWSE_KEY = os.urandom(32)
 BROWSE_TTL = 900
+MOOD_PRESETS = {"creative", "playful", "relaxed", "active", "focused", "social", "adventurous", "curious"}
+MOOD_FILLER = {"after", "feel", "feeling", "get", "just", "like", "need", "really", "something",
+               "today", "very", "want", "would", "newark", "njit", "weekend", "find", "show", "recommend",
+               "not", "no", "never", "don", "doesn", "t"}
 
 
 def model_request(path, payload):
@@ -71,7 +77,7 @@ def import_catalog():
         "source": "corpus/catalog.json",
         "source_sha256": hashlib.sha256(raw).hexdigest(),
         "imported_at_utc": datetime.now(timezone.utc).isoformat(),
-        "corpus_version": 2,
+        "corpus_version": 3,
         "permission": "Original activity descriptions for the class demo. Real venue records link to public sources.",
         "embedding_model": EMBED_MODEL,
         "dimensions": len(vectors[0]),
@@ -93,6 +99,7 @@ def import_catalog():
 
 def stored():
     with closing(connect()) as db, db:
+        db.execute("BEGIN")
         imported = db.execute("SELECT receipt FROM imports").fetchone()
         if imported is None:
             raise ValueError("Catalog has no import record.")
@@ -120,12 +127,15 @@ def top_ids(scored):
     return [source_id for score, source_id in scored if round(score, 6) == best]
 
 
-def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=None):
+def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=None, mood=None):
     receipt, rows = stored() if snapshot is None else snapshot
     eligible = [(row, vector) for row, vector in rows
                 if row["kind"] == "activity" and row["minutes"] <= minutes and row["cost"] <= budget
                 and (max_distance is None or (row.get("distance_miles") is not None
                                               and row["distance_miles"] <= max_distance))]
+    signals = analyze(mood[0]) if mood is not None else None
+    if signals is not None:
+        eligible = [(row, vector) for row, vector in eligible if eligible_for_mood(row, signals)]
     query_words = words(question)
     keyword = sorted(
         ((len(query_words & words(f'{row["title"]} {row["passage"]}')), row["id"])
@@ -145,10 +155,48 @@ def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=Non
         best_eligible_similarity = round(ranked[0][0], 6)
         accepted = [(score, row) for score, row in ranked if score >= MIN_SIMILARITY]
         vector_leaders = top_ids([(score, row["id"]) for score, row in accepted])
-        passages = [dict(row, cosine_similarity=round(score, 6)) for score, row in accepted[:limit]]
+        if mood is None:
+            passages = [dict(row, cosine_similarity=round(score, 6)) for score, row in accepted[:limit]]
+        else:
+            _, presets = mood
+            terms = words(signals["text"]) - MOOD_FILLER
+            matches = []
+            for similarity, row in ranked:
+                tags = {tag.casefold() for tag in row.get("moods", [])}
+                traits = profile(row)
+                content = words(" ".join([row["title"], row["passage"], row.get("venue_name", "")])) | traits
+                keywords = terms & content
+                matching_presets = presets & tags
+                inferred = signals["inferred"] & traits
+                explicit = (signals["intents"] | signals["specific"] | signals["required"]) & traits
+                supported = bool(keywords or matching_presets or inferred or explicit)
+                if "discover" not in signals["cues"] and not supported and similarity < 0.30:
+                    continue
+                keyword_bonus = 0.12 * min(len(keywords), 3) / 3
+                preset_bonus = 0.08 * len(matching_presets) / max(len(presets), 1)
+                mapped_bonus = min(0.12, 0.035 * len(inferred)) + min(0.14, 0.07 * len(explicit))
+                matches.append(dict(
+                    row, cosine_similarity=round(similarity, 6),
+                    match_score=round(similarity + keyword_bonus + preset_bonus + mapped_bonus, 6),
+                    matched_keywords=sorted(keywords), matched_presets=sorted(matching_presets),
+                    matched_signals=sorted((inferred | explicit) - matching_presets - keywords),
+                ))
+            matches.sort(key=lambda row: (-row["match_score"], -row["cosine_similarity"], row["id"]))
+            if "discover" in signals["cues"]:
+                first, rest, seen = [], [], set()
+                for row in matches:
+                    primary = next(iter(row.get("moods", [])), None)
+                    (rest if primary in seen else first).append(row)
+                    seen.add(primary)
+                matches = first + rest
+            passages = matches[:limit]
 
     return {
         "question": question, "max_minutes": minutes, "max_budget_usd": budget,
+        **({"preference_notices": preference_notices(signals, minutes, budget, max_distance),
+            "empty_message": ("No " + ", ".join(sorted(signals["intents"])).replace("_", " ")
+                              + " options fit your preferences.") if signals["intents"] and not passages else None}
+           if signals is not None else {}),
         "retrieved": passages,
         "minimum_cosine_similarity": MIN_SIMILARITY,
         "best_eligible_cosine_similarity": best_eligible_similarity,
@@ -177,29 +225,41 @@ def answer(question, minutes, budget):
         f"Question: {question}\nMaximum minutes: {minutes}\nMaximum budget: {budget} USD\n"
         f"Activity records: {json.dumps(passages)}"
     )
-    response = model_request("/api/generate", {
-        "model": ANSWER_MODEL, "prompt": prompt, "stream": False,
-        "options": {"temperature": 0, "num_predict": 100},
-    })
+    options = {"temperature": 0, "num_predict": 100}
+    request = {"model": ANSWER_MODEL, "prompt": prompt, "stream": False, "options": options}
+    response = model_request("/api/generate", request)
     generated = response["response"].strip()
     citations = re.findall(r"\[(ACT-\d+)\]", generated)
+    supported_ids = {row["id"] for row in passages}
+    if not citations or not set(citations) <= supported_ids:
+        examples = ", ".join(f'{row["title"]} [{row["id"]}]' for row in passages)
+        correction = (
+            "\nGive one short answer. If the records support the requested activity, copy its "
+            "name and bracketed ID exactly from these labels, then state its time and cost: "
+            f"{examples}. If none fits, say so."
+        )
+        retry = model_request("/api/generate", {**request, "prompt": prompt + correction})
+        revised = retry["response"].strip()
+        revised_citations = re.findall(r"\[(ACT-\d+)\]", revised)
+        if revised_citations and set(revised_citations) <= supported_ids:
+            response, generated, citations = retry, revised, revised_citations
     return {
         **trace,
         "generation_model": response.get("model", ANSWER_MODEL),
         "answer": generated,
         "citations": citations,
         "citation_check": (
-            "valid source IDs" if citations and set(citations) <= {row["id"] for row in passages}
+            "valid source IDs" if citations and set(citations) <= supported_ids
             else "invalid source IDs" if citations else "no citations"
         ),
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
     }
 
 
-def browse(question, minutes, budget, max_distance):
+def browse(question, minutes, budget, max_distance, mood=None):
     snapshot = stored()
     trace = retrieve(question, minutes, budget, limit=12,
-                     max_distance=max_distance, snapshot=snapshot)
+                     max_distance=max_distance, snapshot=snapshot, mood=mood)
     selection = {
         "question": question, "minutes": minutes, "budget": budget,
         "max_distance": max_distance,
@@ -330,7 +390,19 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError
                 self.send_signed_vend(token, activity_id)
                 return
-            question = payload["question"].strip()
+            question = payload.get("question", "").strip()
+            mood = None
+            if self.path == "/browse" and ("mood_note" in payload or "mood_presets" in payload):
+                note = payload.get("mood_note", "").strip()
+                presets = payload.get("mood_presets", [])
+                if len(note) > 500 or not isinstance(presets, list) or len(presets) > len(MOOD_PRESETS):
+                    raise ValueError
+                presets = {preset.strip().casefold() for preset in presets}
+                if not presets <= MOOD_PRESETS:
+                    raise ValueError
+                mood = (note, presets)
+                question = ". ".join(filter(None, [note, ", ".join(sorted(presets))]))
+                question = question or "Suggest an activity for a short break."
             minutes = int(payload["minutes"])
             budget = float(payload["budget"])
             distance = payload.get("max_distance_miles")
@@ -340,14 +412,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError
             if self.path == "/vend" and not isinstance(activity_id, str):
                 raise ValueError
-            if not question or len(question) > 500 or minutes <= 0 or not math.isfinite(budget) or budget < 0:
+            if not question or (mood is None and len(question) > 500) or minutes <= 0 or not math.isfinite(budget) or budget < 0:
                 raise ValueError
         except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
             self.send_json(400, {"error": "Check the question, minutes, budget, distance, or selected activity."})
             return
         try:
             if self.path == "/browse":
-                self.send_json(200, browse(question, minutes, budget, distance))
+                self.send_json(200, browse(question, minutes, budget, distance, mood))
             elif self.path == "/vend":
                 self.send_vend(vend(question, minutes, budget, activity_id))
             else:

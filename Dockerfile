@@ -10,7 +10,7 @@ RUN pnpm build
 
 FROM python:3.11-slim
 WORKDIR /app
-COPY app.py index.html ./
+COPY app.py mood_search.py index.html ./
 COPY corpus/ corpus/
 COPY evidence/ evidence/
 COPY --from=frontend /build/dist/ frontend/dist/
