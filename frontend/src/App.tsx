@@ -29,9 +29,10 @@ type Sort = typeof sorts[number];
 type Card = {
   id: string; title: string; passage: string; minutes: number; cost: number;
   venue_name?: string; address?: string; source_url?: string; distance_miles?: number;
+  traits?: string[]; moods?: string[];
   matched_keywords?: string[]; matched_presets?: string[]; matched_signals?: string[];
 };
-type Activity = { id: string; name: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number; matches: string[] };
+type Activity = { id: string; name: string; wrapperName: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number; matches: string[] };
 type BrowseResult = {
   retrieved: Card[]; browse_token: string; preference_notices?: string[]; empty_message?: string | null;
 };
@@ -42,20 +43,51 @@ type Purchase = {
   receipt?: Receipt; error?: string;
 };
 
-const packageDesigns = [
-  { icon: "brush", style: "coral" }, { icon: "people", style: "lavender" },
-  { icon: "camera", style: "sky" }, { icon: "cup", style: "terracotta" },
-];
+const wrapperColors = ["coral", "lavender", "sky", "terracotta"];
+const wrapperNames: Record<string, string> = {
+  "Fat sandwich at RU Hungry": "Fat Sandwich\nRU Hungry",
+  "Espresso break at Method Cafe": "Espresso\nMethod Cafe",
+  "Bubble tea at Intrinsic Cafe": "Bubble Tea\nIntrinsic Cafe",
+  "Portuguese barbecue at Ferry Street Barbecue": "Portuguese BBQ\nFerry Street",
+  "Browse books at the Main Library": "Browse Books\nMain Library",
+  "Try indoor bouldering at Method": "Bouldering\nMethod",
+  "Public roller skate at Branch Brook": "Roller Skate\nBranch Brook",
+  "Book an infrared sauna session at The Salt Cavern": "Infrared Sauna\nSalt Cavern",
+  "Book a salt-room session at The Salt Cavern": "Salt Room\nSalt Cavern",
+  "Intro to wheel throwing at Mud Clay Studio": "Wheel Throwing\nMud Clay",
+  "Pottery wheel class at Clay by Indigo Road": "Pottery Wheel\nIndigo Road",
+};
+
+const musicPicks = new Set(["ACT-21", "ACT-23", "ACT-24"]);
+const drinkPicks = /^(?:blind tea|coffee at|espresso|bubble tea|chai)/i;
+
+function packageIcon(card: Card) {
+  const traits = new Set(card.traits);
+  const primaryMood = card.moods?.[0]?.toLowerCase();
+  if (musicPicks.has(card.id)) return "music";
+  if (traits.has("drink") && (!traits.has("food") || drinkPicks.test(card.title))) return "cup";
+  if (["food", "meal", "snack"].some(trait => traits.has(trait))) return "plate";
+  if (/photo|camera/i.test(card.title)) return "camera";
+  if (/museum|gallery/i.test(card.title)) return "museum";
+  if (traits.has("game") || traits.has("puzzle")) return "dice";
+  if (traits.has("hands_on") || primaryMood === "creative") return "brush";
+  if (traits.has("outdoor")) return "leaf";
+  if (traits.has("movement") || primaryMood === "active") return "bolt";
+  if (traits.has("small_group") || primaryMood === "social") return "people";
+  if (primaryMood === "adventurous") return "compass";
+  return "spark";
+}
 
 function toActivity(card: Card): Activity {
   const index = Number(card.id.split("-")[1]) - 1;
   return {
-    id: card.id, name: card.title, description: card.passage, time: card.minutes,
+    id: card.id, name: card.title, wrapperName: wrapperNames[card.title] ?? card.title,
+    description: card.passage, time: card.minutes,
     price: card.cost, venue: card.venue_name, address: card.address,
     sourceUrl: card.source_url, miles: card.distance_miles,
     matches: [...new Set([...(card.matched_presets ?? []), ...(card.matched_signals ?? []),
       ...(card.matched_keywords ?? [])].map(match => match.replace(/_/g, " ")))],
-    ...(packageDesigns[index % packageDesigns.length] ?? packageDesigns[0]),
+    icon: packageIcon(card), style: wrapperColors[index % wrapperColors.length] ?? wrapperColors[0],
   };
 }
 
@@ -107,6 +139,17 @@ const paths: Record<string, ReactNode> = {
   sliders: <><path d="M4 7h5m4 0h7M4 12h10m4 0h2M4 17h3m4 0h9" /><circle cx="11" cy="7" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="9" cy="17" r="2" /></>,
   flag: <path d="M6 21V4l13 2-4 4 4 4-13-2" />,
   cup: <><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM17 10h2a2 2 0 0 1 0 4h-2M8 6V3m4 3V3" /></>,
+  plate: <>
+    <circle cx="12" cy="12" r="10.55" strokeWidth="1.5" />
+    <path strokeWidth=".85" d="M7.8 6.5v3.2m1.4-3.2v3.2m1.4-3.2v3.2" />
+    <g fill="currentColor" stroke="none">
+      <path d="M7.38 9.1h3.64v.65a1.82 1.82 0 0 1-1.22 1.72l.15 5.9a.75.75 0 0 1-1.5 0l.15-5.9a1.82 1.82 0 0 1-1.22-1.72Z" />
+      <ellipse cx="14.45" cy="9.2" rx="2.03" ry="3" />
+      <rect x="13.7" y="11" width="1.5" height="7.15" rx=".75" />
+    </g>
+  </>,
+  music: <><path d="M10 17V5l10-2v12M10 9l10-2" /><ellipse cx="7" cy="17.5" rx="3" ry="2.3" /><ellipse cx="17" cy="15.5" rx="3" ry="2.3" /></>,
+  spark: <path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18" />,
   museum: <path d="m3 9 9-5 9 5H3Zm2 11h14M7 12v5m5-5v5m5-5v5" />,
   dice: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 8h.01m8 0h.01m-4 4h.01m-4 4h.01m8 0h.01" /></>,
   camera: <><path d="M4 7h4l2-3h4l2 3h4v12H4Z" /><circle cx="12" cy="13" r="3" /></>,
@@ -130,10 +173,14 @@ const receiptPrice = new Intl.NumberFormat("en-US", { style: "currency", currenc
 const receiptDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 function Package({ activity }: { activity: Activity }) {
-  return <span className={`package ${activity.style}`}>
-    <span className="pack-brand">DOPAMENU</span>
-    <span className="pack-art"><Icon name={activity.icon} /></span>
-    <strong>{activity.name}</strong>
+  return <span className={`package ${activity.style}`} data-icon={activity.icon} aria-hidden="true">
+    <span className="pack-content">
+      <span className="pack-brand">DOPAMENU</span>
+      <span className="pack-art"><Icon name={activity.icon} /></span>
+      <strong className={activity.wrapperName.length > 28 ? "pack-title is-long" : "pack-title"}>
+        {activity.wrapperName}
+      </strong>
+    </span>
   </span>;
 }
 
