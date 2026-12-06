@@ -10,6 +10,8 @@
   --green: #4b624c;
   --mono: "IBM Plex Mono", monospace;
   --ease-camera: cubic-bezier(.68, .03, .21, 1);
+  --dialog-tint: #18231980;
+  --dialog-blur: 4px;
 }
 
 @layer base {
@@ -74,11 +76,14 @@
   border-radius: 12px 12px 8px 8px;
   background: linear-gradient(90deg, transparent 58.45%, #171b17 58.6% 59%, #4d534a 59.2%, transparent 59.6%), linear-gradient(150deg, #383e36, #272d27 57%, #252a24);
   box-shadow: inset 0 0 0 2px #5b6257, inset 0 5px 8px #ffffff0e, 0 5px 0 #212720, 0 12px 0 -4px #313a30, 0 22px 34px -14px #1c261d96;
-  transition: width .82s var(--ease-camera), height .82s var(--ease-camera), top .82s var(--ease-camera), transform .82s var(--ease-camera), scale .42s var(--ease-camera);
-  transform-origin: 30% 87%;
+  transition: width .82s var(--ease-camera), height .82s var(--ease-camera), top .82s var(--ease-camera), transform .82s var(--ease-camera);
+  transform-origin: 29.7% 88.5%;
   animation: camera-enter 1.04s var(--ease-camera);
 }
-.is-vending .cabinet { scale: 1.32; }
+.is-vending .cabinet {
+  transform: translate(calc(var(--focus-x) + 18cqw), calc(var(--focus-y) - 32%)) scale(1.85);
+  transition: transform .5s var(--ease-camera);
+}
 .is-close .cabinet { --case-width: 210cqw; --case-height: 172%; --case-top: 50%; --focus-x: -77.8%; --focus-y: -41.8%; }
 @keyframes camera-enter { from { width: var(--full-width); height: var(--full-height); top: var(--full-top); transform: translate(-50%, -50%); } }
 .cabinet-name { position: absolute; top: 3.9%; left: 62%; right: 3%; height: 9.5%; display: flex; justify-content: center; align-items: center; gap: 8px; color: #e6ece2; font-size: clamp(12px, 2.75cqw, 23px); font-weight: 800; letter-spacing: .11em; line-height: 1; }
@@ -254,8 +259,26 @@
 
 .dialog { width: min(600px, calc(100vw - 28px)); max-height: calc(100svh - 30px); padding: 0; margin: auto; background: #f8faf6; border: 1px solid #aebbab; border-radius: 13px; color: var(--ink); box-shadow: 0 24px 90px #141b15a0; }
 .dialog[open] { animation: dialog-in .23s ease-out both; }
+.receipt-dialog[open] { animation-duration: 1s; }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } }
-.dialog::backdrop { background: #18231980; backdrop-filter: blur(4px); }
+.dialog::backdrop { background: var(--dialog-tint); backdrop-filter: blur(var(--dialog-blur)); }
+.app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: transparent;
+  backdrop-filter: blur(0);
+  transition: background .24s ease-out, backdrop-filter .24s ease-out;
+}
+.app.has-receipt-backdrop::after {
+  background: var(--dialog-tint);
+  backdrop-filter: blur(var(--dialog-blur));
+  transition: background 1.15s ease-in-out .35s, backdrop-filter 1.15s ease-in-out .35s;
+}
+/* The app backdrop is already in place when the receipt enters the top layer. */
+.receipt-dialog::backdrop { background: transparent; backdrop-filter: none; }
 .dialog-inner { position: relative; display: grid; grid-template-columns: .7fr 1.4fr; }
 .button-icon { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #c6d2c3; border-radius: 6px; background: #f8faf6; color: var(--green); font-size: 16px; }
 .button-icon:hover, .button-icon[aria-pressed="true"] { background: #dfeade; }
@@ -359,8 +382,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
-  .is-vending .cabinet { scale: 1; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+  .is-vending .cabinet { transform: translate(var(--focus-x), var(--focus-y)); }
   .dropping-pack { display: none; }
 }
 .machine-error { padding: .5rem 1rem; color: #8d2025; font-weight: 700; }

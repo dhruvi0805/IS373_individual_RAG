@@ -11,7 +11,8 @@ const budgets = ["Free", "Up to $10", "Up to $30", "Up to $50", "Up to $75"];
 const budgetLimits = [0, 10, 30, 50, 75];
 const distanceLimits = [1, 3, 5, 10, null];
 const distanceLabels = ["Within 1 mile", "Within 3 miles", "Within 5 miles", "Within 10 miles", "Anywhere"];
-const dropDuration = 480;
+const dropDuration = 680;
+const landedPause = 1500;
 const steps = [
   { label: "Mood", title: "What’s your mood?", currency: "Mood coins", tip: "Write how you’re feeling, choose a mood below, or do both.", icon: "smile" },
   { label: "Time", title: "How much time do you have?", currency: "Time coins", tip: "Make room for a quick break or a longer outing.", icon: "clock" },
@@ -180,6 +181,7 @@ export default function App() {
   const focusDestination = useRef(false);
   const dispenseLock = useRef(false);
   const chosen = purchase?.activity;
+  const packLanded = Boolean(chosen) && (stage === "receipt" || (stage === "dispensing" && !dropping));
   const closeup = stage === "wizard" || stage === "edit";
   const stocked = stage === "browse" || stage === "dispensing" || stage === "receipt";
   const busy = stage === "loading" || stage === "dispensing";
@@ -289,7 +291,7 @@ export default function App() {
     setStage("dispensing");
     void printReceipt(pick);
 
-    const land = () => {
+    const openReceipt = () => {
       setDropping(null);
       setHistory(current => [activity.id, ...current.filter(id => id !== activity.id)]);
       setStage("receipt");
@@ -297,9 +299,12 @@ export default function App() {
       dispenseLock.current = false;
     };
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && body && pack && slot) {
-      window.setTimeout(land, dropDuration);
+      window.setTimeout(() => {
+        setDropping(null);
+        window.setTimeout(openReceipt, landedPause);
+      }, dropDuration);
     } else {
-      land();
+      openReceipt();
     }
   };
 
@@ -345,7 +350,9 @@ export default function App() {
     </div>;
   }
 
-  return <main className="app">
+  const receiptBackdrop = (stage === "dispensing" && packLanded) || showReceipt;
+
+  return <main className={`app${receiptBackdrop ? " has-receipt-backdrop" : ""}`}>
     <section className="station" aria-label="Dopamenu activity vending machine">
         <div className={`viewport ${closeup ? "is-close" : ""} ${stage === "loading" ? "is-stocking" : ""} ${stage === "dispensing" || (stage === "receipt" && showReceipt) ? "is-vending" : ""}`}>
           <div className="viewport-grid" />
@@ -445,10 +452,10 @@ export default function App() {
               <div className="keypad">{Array.from({ length: 9 }, (_, n) => <i key={n}>{n + 1}</i>)}</div>
               <div className="coin-hardware"><span><i /></span><small>COIN SLOT</small></div>
             </div>
-            <button ref={collection} className={`collection ${stage === "receipt" && chosen ? "has-pick" : ""}`} disabled={stage !== "receipt" || !chosen}
+            <button ref={collection} className={`collection ${packLanded ? "has-pick" : ""}`} disabled={stage !== "receipt" || !chosen}
               onClick={() => setShowReceipt(true)}>
               <span className="micro"><Icon name="down" /> {stage === "receipt" ? "VIEW RECEIPT" : "PUSH TO COLLECT"}</span>
-              <span className="collection-opening">{stage === "receipt" && chosen && <Package activity={chosen} />}</span>
+              <span className="collection-opening">{packLanded && chosen && <Package activity={chosen} />}</span>
             </button>
             <div className="serial micro" aria-hidden="true"><span>DM–01</span><i /><i /><i /></div>
             {stage === "dispensing" && chosen && dropping && <div className="dropping-pack" aria-hidden="true" style={{
