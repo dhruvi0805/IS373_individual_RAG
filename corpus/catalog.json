@@ -63,7 +63,11 @@
       "indoor",
       "seated",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "social": "Drawing the same household objects gives two people an easy way to take turns and compare sketches.",
+      "creative": "Pencil and paper are enough to turn familiar objects into two different sketches."
+    }
   },
   {
     "id": "ACT-03",
@@ -89,7 +93,11 @@
       "outdoor",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "Looking for repeating shapes gives your phone-camera walk a reason to keep moving.",
+      "curious": "Photographing repeating shapes gives you a specific detail to notice on a familiar street."
+    }
   },
   {
     "id": "ACT-04",
@@ -113,7 +121,11 @@
       "quiet",
       "seated",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "hands_on": "Shaping air-dry clay into a small pot gives your hands one clear task.",
+      "focused": "A single pinch pot gives you one piece of clay and one form to concentrate on."
+    }
   },
   {
     "id": "ACT-05",
@@ -145,7 +157,11 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "low_stimulation": "You can draw three objects quietly with the paper and pen already in front of you.",
+      "playful": "Keeping your pen on the page turns a simple doodle into a small drawing game."
+    }
   },
   {
     "id": "ACT-06",
@@ -171,7 +187,11 @@
       "novelty",
       "seated",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "low_effort": "Torn scrap paper is enough to start arranging a creature.",
+      "creative": "Naming the creature and inventing a habit gives your scraps a story."
+    }
   },
   {
     "id": "ACT-09",
@@ -299,7 +319,11 @@
       "novelty",
       "seated",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "social": "Taking turns as interviewer and talking object gives both people a role in the game.",
+      "playful": "An everyday object becomes a pretend guest, so you can make up answers as you go."
+    }
   },
   {
     "id": "ACT-18",
@@ -326,7 +350,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "adventurous": "An imaginary island gives you somewhere unfamiliar to explore on paper.",
+      "creative": "Inventing landmarks and naming places lets you build a world from a blank page."
+    }
   },
   {
     "id": "ACT-19",
@@ -356,7 +384,11 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "A walk with one optional new turn lets you move while keeping most of the route familiar.",
+      "adventurous": "One new turn changes the scenery without requiring you to plan a whole new route."
+    }
   },
   {
     "id": "ACT-20",
@@ -384,7 +416,11 @@
       "novelty",
       "scored",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "game": "The alphabet gives your object hunt a simple rule and lets you stop after any letter.",
+      "movement": "Looking for letter matches gets you moving around one room."
+    }
   },
   {
     "id": "ACT-21",
@@ -487,7 +523,11 @@
       "low_effort",
       "seated",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "social": "Taking turns choosing songs and sharing sketches gives everyone a way to contribute.",
+      "creative": "Drawing a response to a song gives you a prompt without deciding what to draw first."
+    }
   },
   {
     "id": "ACT-27",
@@ -515,7 +555,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "puzzle": "Switching between a word ladder, a memory grid, and paper folding gives you three different puzzles to focus on.",
+      "quiet": "A word ladder, memory grid, and paper fold give you quiet activities away from a screen."
+    }
   },
   {
     "id": "ACT-28",
@@ -545,7 +589,11 @@
       "quiet",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "low_stimulation": "You can photograph one object near a window and focus on how its shadows change.",
+      "creative": "Moving the same object into different window light gives you a simple photo experiment."
+    }
   },
   {
     "id": "ACT-29",
@@ -573,7 +621,12 @@
       "seated",
       "small_group",
       "snack"
-    ]
+    ],
+    "receipt_context": {
+      "snack": "Comparing two pantry flavors gives you a small tasting activity using ingredients you already have.",
+      "food": "You can make a small tasting plate from familiar pantry ingredients.",
+      "playful": "Inventing a name for the flavor combination turns tasting into a game."
+    }
   },
   {
     "id": "ACT-30",
@@ -598,7 +651,11 @@
       "novelty",
       "outdoor",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "Looking for three colors gives your neighborhood walk a simple task while you move.",
+      "creative": "A three-color prompt gives you a different way to look at a route you already know."
+    }
   },
   {
     "id": "ACT-31",
@@ -625,7 +682,11 @@
       "movement",
       "scored",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "game": "Sock toss, paper towers, and a balance round give the group several short games to rotate through.",
+      "adjustable_effort": "You can adapt each round to suit the group instead of doing every event the same way."
+    }
   },
   {
     "id": "ACT-32",
@@ -650,7 +711,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "quiet": "Folding one sheet and filling a few pages lets you work quietly at your own pace.",
+      "creative": "A small booklet gives your sketches, observations, or comic panels somewhere to go."
+    }
   },
   {
     "id": "ACT-33",
@@ -682,7 +747,11 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "low_effort": "Start with a few lines to your future self, then decorate the other side if you want.",
+      "creative": "Writing and decorating opposite sides gives you room for both words and a drawing."
+    }
   },
   {
     "id": "ACT-34",
@@ -708,7 +777,11 @@
       "quiet",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "curious": "Sampling three books from a shelf you rarely visit gives you a low-commitment way to explore a new subject.",
+      "quiet": "Browsing a single shelf lets you sample books at your own pace."
+    }
   },
   {
     "id": "ACT-35",
@@ -735,7 +808,11 @@
       "novelty",
       "puzzle",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "social": "Swapping clues gives each team something the other team made to solve together.",
+      "puzzle": "Writing and solving three paper clues gives the group a clear puzzle to work through."
+    }
   },
   {
     "id": "ACT-36",
@@ -761,7 +838,11 @@
       "indoor",
       "novelty",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "social": "Trading designer and player roles gives both people a turn to make and test a game.",
+      "creative": "Paper, pencils, and household objects are enough to invent three tabletop games."
+    }
   },
   {
     "id": "ACT-37",
@@ -791,7 +872,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "hands_on": "Folding a boat, an envelope, and a bookmark lets you make three shapes from paper.",
+      "low_stimulation": "Repeat one simple fold pattern at your own pace, then keep the one you find easiest."
+    }
   },
   {
     "id": "ACT-38",
@@ -820,7 +905,12 @@
       "seated",
       "small_group",
       "tea"
-    ]
+    ],
+    "receipt_context": {
+      "tea": "Compare the aromas of two teas and use your notes to tell them apart.",
+      "drink": "A small tea sampler gives you two drinks to compare rather than choosing a single flavor.",
+      "social": "Making guesses separately gives you something to compare when you share your tasting notes."
+    }
   },
   {
     "id": "ACT-39",
@@ -845,7 +935,11 @@
       "scored",
       "seated",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "game": "A few simple card rounds give the group a game with a clear start and finish.",
+      "social": "Rotating who chooses the game and keeps score gives everyone a turn to lead."
+    }
   },
   {
     "id": "ACT-40",
@@ -872,7 +966,11 @@
       "outdoor",
       "scored",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "Walking between chalk targets gives you a short movement circuit outdoors.",
+      "creative": "Drawing your own targets and inventing a move for each makes the course yours."
+    }
   },
   {
     "id": "ACT-41",
@@ -898,7 +996,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "hands_on": "Moving pebbles and soil inside a reused jar gives you a small layout to build by hand.",
+      "creative": "Sketching a second arrangement before filling the jar lets you compare two designs."
+    }
   },
   {
     "id": "ACT-42",
@@ -926,7 +1028,11 @@
       "novelty",
       "small_group",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "meal": "Preparing a simple recipe with one new ingredient gives you a meal to make and taste.",
+      "curious": "Trying one unfamiliar ingredient lets you compare the taste with what you expected."
+    }
   },
   {
     "id": "ACT-43",
@@ -952,7 +1058,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "hands_on": "Making two small clay figures gives you a tactile way to explore the same prompt twice.",
+      "playful": "Comparing two figures made from one prompt gives the challenge a simple reveal."
+    }
   },
   {
     "id": "ACT-44",
@@ -977,7 +1087,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "quiet": "Painting two postcards gives you a small project you can do at your own pace.",
+      "creative": "Trying a different watercolor palette on each card lets you compare two color choices."
+    }
   },
   {
     "id": "ACT-45",
@@ -1004,7 +1118,11 @@
       "seated",
       "small_group",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "puzzle": "Picking a section of the puzzle gives you a bounded task, and you can leave the rest for later.",
+      "social": "Taking turns choosing a section gives everyone a part of the same puzzle to work on."
+    }
   },
   {
     "id": "ACT-46",
@@ -1031,7 +1149,11 @@
       "novelty",
       "outdoor",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "meal": "Bring a simple picnic so the outing includes a meal break in the park.",
+      "outdoor": "The park route gives you one new feature to look for before or after the picnic."
+    }
   },
   {
     "id": "ACT-47",
@@ -1055,7 +1177,11 @@
       "indoor",
       "learning",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "hands_on": "Assembling a feeder kit gives you a physical project with parts to fit together.",
+      "curious": "Sketching where the feeder could go gives you a second question to explore after building."
+    }
   },
   {
     "id": "ACT-48",
@@ -1079,7 +1205,11 @@
       "crowd",
       "indoor",
       "movement"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "Practicing a beginner routine gives you a sequence of dance moves to work through.",
+      "social": "A partner or group gives you someone to practice the same routine with."
+    }
   },
   {
     "id": "ACT-49",
@@ -1108,7 +1238,11 @@
       "puzzle",
       "seated",
       "small_group"
-    ]
+    ],
+    "receipt_context": {
+      "puzzle": "Recording your guesses before opening the solution gives the mystery a clear finish.",
+      "social": "Taking turns reading clues lets everyone contribute to solving the same mystery."
+    }
   },
   {
     "id": "ACT-50",
@@ -1134,7 +1268,11 @@
       "seated",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "quiet": "Planning a small planter layout gives you one task you can take at your own pace.",
+      "hands_on": "Arranging plants and stones lets you try a design in a small tabletop space."
+    }
   },
   {
     "id": "ACT-51",
@@ -1159,7 +1297,11 @@
       "indoor",
       "movement",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "challenge": "A sample beginner climbing session gives you a physical task to try with an instructor.",
+      "movement": "The beginner session is an option when you want activity instead of sitting still."
+    }
   },
   {
     "id": "ACT-52",
@@ -1185,7 +1327,11 @@
       "novelty",
       "outdoor",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "creative": "Taking five instant photos and arranging the prints turns a walk into a short visual story.",
+      "movement": "A short route gives you a reason to keep moving between photos."
+    }
   },
   {
     "id": "ACT-53",
@@ -1263,7 +1409,12 @@
       "small_group",
       "solo",
       "tea"
-    ]
+    ],
+    "receipt_context": {
+      "coffee": "An espresso gives you a drink to order during a short stop at Method Cafe.",
+      "tea": "Tea is an option if you want a drink during your break at Method Cafe.",
+      "change_of_setting": "The cafe upstairs from Method Climbing gives you another place to spend a short break."
+    }
   },
   {
     "id": "ACT-56",
@@ -1295,7 +1446,11 @@
       "quiet",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "creative": "Choosing one exhibition gives you a few works to look at on a short gallery visit.",
+      "curious": "An exhibition in the Hahne Building gives you something specific to explore."
+    }
   },
   {
     "id": "ACT-57",
@@ -1327,7 +1482,11 @@
       "self_paced",
       "solo",
       "wheelchair_accessible"
-    ]
+    ],
+    "receipt_context": {
+      "focused": "Staying in one gallery lets you spend time with a few works rather than covering the whole museum.",
+      "curious": "Picking a single gallery gives you a manageable way to explore the museum."
+    }
   },
   {
     "id": "ACT-58",
@@ -1361,7 +1520,11 @@
       "quiet",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "low_effort": "Browsing for one subject gives you a reading break without committing to a whole book.",
+      "curious": "Looking for a subject you rarely read about gives you a simple way to find something new."
+    }
   },
   {
     "id": "ACT-59",
@@ -1395,7 +1558,11 @@
       "self_paced",
       "short_reset",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "Walking between three photo subjects gives you a short outdoor activity with a purpose.",
+      "creative": "Shapes, textures, or colors give you prompts for three different photos."
+    }
   },
   {
     "id": "ACT-60",
@@ -1428,7 +1595,11 @@
       "outdoor",
       "self_paced",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "outdoor": "An out-and-back route from the south end gives you time outdoors with a clear turnaround point.",
+      "self_paced": "You can turn back when you choose and return to the same park entrance."
+    }
   },
   {
     "id": "ACT-61",
@@ -1460,7 +1631,11 @@
       "learning",
       "movement",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "challenge": "A beginner bouldering visit gives you a physical climbing challenge indoors.",
+      "movement": "Climbing is an active indoor option, with first-visit details available from the gym."
+    }
   },
   {
     "id": "ACT-62",
@@ -1491,7 +1666,11 @@
       "indoor",
       "movement",
       "solo"
-    ]
+    ],
+    "receipt_context": {
+      "movement": "A public skate gives you time to move around the rink during a scheduled session.",
+      "social": "Choosing a public session gives you an outing you can plan with friends."
+    }
   },
   {
     "id": "ACT-63",
@@ -1517,7 +1696,11 @@
     "distance_miles": 0,
     "distance_basis": "at your starting point",
     "location_type": "Remote or at your starting point",
-    "cost_basis": "estimated supplies cost; free if already owned"
+    "cost_basis": "estimated supplies cost; free if already owned",
+    "receipt_context": {
+      "hands_on": "Practicing a card trick gives your hands a small sequence to work through with a deck.",
+      "playful": "Performing a trick after practicing it gives you a simple way to surprise someone."
+    }
   },
   {
     "id": "ACT-64",
@@ -1543,7 +1726,11 @@
     "distance_miles": 0,
     "distance_basis": "at your starting point",
     "location_type": "Remote or at your starting point",
-    "cost_basis": "free with supplies already available"
+    "cost_basis": "free with supplies already available",
+    "receipt_context": {
+      "movement": "Linking a basic salsa step and right turn gives you a short footwork sequence to practice.",
+      "focused": "Working on one turn at a time gives you a specific move to practice before linking the combo."
+    }
   },
   {
     "id": "ACT-65",
@@ -1568,7 +1755,11 @@
     "distance_miles": 0,
     "distance_basis": "at your starting point",
     "location_type": "Remote or at your starting point",
-    "cost_basis": "estimated supplies cost; free if already owned"
+    "cost_basis": "estimated supplies cost; free if already owned",
+    "receipt_context": {
+      "puzzle": "A clear practice lock gives you a tactile puzzle to work on with the supplied practice instructions.",
+      "focused": "Working on one training lock gives you a single small task to focus on."
+    }
   },
   {
     "id": "ACT-66",
@@ -1596,7 +1787,11 @@
     "venue_name": "Smiling David’s Dance School",
     "address": "Newark, NJ",
     "source_url": "https://smilingdavid.net/schedule-%26-events",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "movement": "An adult beginner salsa class gives you a structured way to practice dance steps.",
+      "social": "A scheduled salsa class gives you a way to practice around other learners."
+    }
   },
   {
     "id": "ACT-67",
@@ -1624,7 +1819,11 @@
     "venue_name": "Mud Clay Studio",
     "address": "Montclair, NJ",
     "source_url": "https://mudclaystudio.com/what-can-u-do-at-mud",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "hands_on": "An introductory wheel workshop gives you clay to shape into a piece during the session.",
+      "focused": "Working on one piece at the wheel gives you a single project to concentrate on."
+    }
   },
   {
     "id": "ACT-68",
@@ -1652,7 +1851,11 @@
     "venue_name": "Clay by Indigo Road",
     "address": "South Orange, NJ",
     "source_url": "https://www.indigoroadstudio.com/classes-at-clay",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "hands_on": "A wheel-based beginner session gives you a piece of clay to shape by hand.",
+      "curious": "Checking for a beginner wheel class gives you a way to try a different ceramics technique."
+    }
   },
   {
     "id": "ACT-69",
@@ -1683,7 +1886,11 @@
     "venue_name": "Victory Point",
     "address": "112 Brunswick St, Jersey City, NJ",
     "source_url": "https://www.victorypointjc.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "game": "A game library gives you a choice between deduction, strategy, and cooperative play.",
+      "social": "Renting table space gives your group a place to play one game together."
+    }
   },
   {
     "id": "ACT-70",
@@ -1710,7 +1917,11 @@
     "venue_name": "iFLY Paramus",
     "address": "Paramus, NJ",
     "source_url": "https://www.iflyworld.com/paramus",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "adventurous": "A first-time flight package gives you an unfamiliar indoor experience with a briefing.",
+      "novelty": "An indoor flight session is a change from a usual seated outing."
+    }
   },
   {
     "id": "ACT-71",
@@ -1738,7 +1949,11 @@
     "venue_name": "ReWax and UnWine",
     "address": "Jersey City, NJ",
     "source_url": "https://www.rewaxandunwinejerseycity.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "hands_on": "Making a candle gives you a physical project, starting with choosing a scent.",
+      "creative": "Picking the scent gives you a design choice before you make the candle."
+    }
   },
   {
     "id": "ACT-72",
@@ -1766,7 +1981,11 @@
     "venue_name": "BabaBoogs",
     "address": "Jersey City, NJ",
     "source_url": "https://bababoogs.com/pages/events",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "hands_on": "A tufting workshop gives you a project to work on with your hands.",
+      "focused": "Confirming the project size before booking gives you a defined piece to work on during class."
+    }
   },
   {
     "id": "ACT-73",
@@ -1794,7 +2013,11 @@
     "venue_name": "Axe Throwing New Jersey",
     "address": "Montclair, NJ",
     "source_url": "https://axethrowingnewjersey.com/contact",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "small_group": "A supervised recreational lane gives your group a shared activity to book.",
+      "challenge": "A scheduled lane session gives you one recreational activity to practice at the venue."
+    }
   },
   {
     "id": "ACT-74",
@@ -1821,7 +2044,11 @@
     "venue_name": "The Salt Cavern",
     "address": "658 Allwood Rd, Clifton, NJ",
     "source_url": "https://thesaltcavern.com/services/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "low_effort": "The card describes a seated salt-room visit with no activity to learn.",
+      "quiet": "A quiet seated visit gives you a place to take a break from noise."
+    }
   },
   {
     "id": "ACT-75",
@@ -1848,7 +2075,11 @@
     "venue_name": "The Salt Cavern",
     "address": "658 Allwood Rd, Clifton, NJ",
     "source_url": "https://thesaltcavern.com/services/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "low_effort": "A booked sauna session gives you a seated break without a task to complete.",
+      "seated": "The visit is a seated session, with participation guidance available from the venue."
+    }
   },
   {
     "id": "ACT-76",
@@ -1875,7 +2106,11 @@
     "venue_name": "Union County Archery Range",
     "address": "Oak Ridge Park, Clark, NJ",
     "source_url": "https://ucnj.org/parks-recreation/archery/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "focused": "A recreational range visit gives you one activity to concentrate on once the county requirements are met.",
+      "learning": "Checking current county instruction options can help you plan a beginner visit."
+    }
   },
   {
     "id": "ACT-77",
@@ -1903,7 +2138,11 @@
     "venue_name": "AllStar Martial Arts",
     "address": "Union, NJ",
     "source_url": "https://allstarbjj.com/kickboxing/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "movement": "A beginner kickboxing class gives you a structured way to move during the visit.",
+      "learning": "Asking the gym about a beginner class gives you a way to try the activity at an introductory level."
+    }
   },
   {
     "id": "ACT-78",
@@ -1932,7 +2171,11 @@
     "venue_name": "In The Game",
     "address": "American Dream, East Rutherford, NJ",
     "source_url": "https://www.americandream.com/venue/in-the-game",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "game": "You can pick an arcade or virtual reality game from the attractions available that day.",
+      "social": "Choosing a game at the venue gives your group something to try together."
+    }
   },
   {
     "id": "ACT-79",
@@ -1959,7 +2202,11 @@
     "venue_name": "The Wellmont Theater",
     "address": "5 Seymour St, Montclair, NJ",
     "source_url": "https://wellmonttheater.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "playful": "A scheduled comedy show gives you an evening built around watching a live performance.",
+      "social": "Choosing a showtime gives you and a friend an outing to plan together."
+    }
   },
   {
     "id": "ACT-80",
@@ -2029,7 +2276,12 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 6,
     "source_url": "https://downtownnewark.com/eat/black-swan-espresso/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "snack": "A pastry can give you a small bite with your espresso if one is available.",
+      "food": "Check what pastries are available for a quick bite alongside a drink.",
+      "coffee": "A cortado is one espresso option for a short coffee break."
+    }
   },
   {
     "id": "ACT-82",
@@ -2062,7 +2314,12 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 5,
     "source_url": "https://newarkartsandeducation.com/directory/qaaliis-cafe/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "snack": "If the pastry case has dessert, you can pick a small treat to go with chai.",
+      "food": "Checking the pastry case gives you a way to find a small bite with your drink.",
+      "tea": "Yemeni-style chai is one option if you want a tea break."
+    }
   },
   {
     "id": "ACT-83",
@@ -2094,7 +2351,12 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 5,
     "source_url": "https://teixeirasbakery.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "snack": "A Portuguese custard tart gives you a small bite you can pair with a galão or coffee.",
+      "food": "A custard tart gives you a snack option during the bakery stop.",
+      "coffee": "Coffee or a galão is an option to pair with a tart."
+    }
   },
   {
     "id": "ACT-84",
@@ -2158,7 +2420,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 12,
     "source_url": "https://www.ruhungry.net/contact",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "A Fat Cat or Fat Darrell sandwich gives you a lunch option when you want more than a snack.",
+      "food": "The card gives you two Fat sandwich choices and suggests checking available sides."
+    }
   },
   {
     "id": "ACT-86",
@@ -2188,7 +2454,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 10,
     "source_url": "https://www.bringmethat.com/t/nj/newark/07102/anayas-turkish-grill",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "A gyro wrap or kebab platter gives you a Turkish lunch option if the storefront and menu are current.",
+      "food": "Look for a wrap or platter if you want something to eat rather than only a drink."
+    }
   },
   {
     "id": "ACT-87",
@@ -2218,7 +2488,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 6,
     "source_url": "https://www.giovannipizzamenu.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "A couple of pizza slices, a sub, or pasta give you different ways to make this a lunch stop.",
+      "food": "Pizza slices give you a simple food option, with a sandwich or pasta if you prefer."
+    }
   },
   {
     "id": "ACT-88",
@@ -2248,7 +2522,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 14,
     "source_url": "https://www.halseynwk.com/places/the-green-chicpea",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "A falafel pita or shawarma wrap gives you a portable lunch option.",
+      "food": "The pita or wrap gives you a food choice, with salads to check on the menu."
+    }
   },
   {
     "id": "ACT-89",
@@ -2278,7 +2556,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 12,
     "source_url": "https://www.lacocinanewark.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "A pressed Cuban sandwich or roast pork with plantains gives you a lunch option.",
+      "food": "The card offers a sandwich or a pork-and-plantain plate when you want Cuban food."
+    }
   },
   {
     "id": "ACT-90",
@@ -2310,7 +2592,12 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 13,
     "source_url": "https://www.9thaicuisinenj.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "Pad Thai or a curry gives you a sit-down Thai lunch option.",
+      "food": "The menu has a noodle or curry choice for a meal.",
+      "tea": "Thai iced tea is listed as a drink option alongside the food."
+    }
   },
   {
     "id": "ACT-91",
@@ -2340,7 +2627,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 18,
     "source_url": "https://www.tainosdowntown.com/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "Mofongo with pork or shrimp gives you a meal option, with starters depending on the menu.",
+      "food": "The card suggests mofongo when you want a Puerto Rican food outing."
+    }
   },
   {
     "id": "ACT-93",
@@ -2370,7 +2661,11 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 15,
     "source_url": "https://www.mcgovernstavern.com/index.php/food/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "A pub burger or wings gives you a meal option if the kitchen is open.",
+      "food": "Check the kitchen hours before planning a stop for a burger or wings."
+    }
   },
   {
     "id": "ACT-94",
@@ -2400,6 +2695,10 @@
     "cost_basis": "estimated per-person order range; budget filter uses the upper estimate",
     "cost_estimate_low": 18,
     "source_url": "https://www.restaurantji.com/nj/newark/ferry-street-barbecue-/",
-    "source_checked_on": "2026-12-05"
+    "source_checked_on": "2026-12-05",
+    "receipt_context": {
+      "meal": "Grilled chicken or ribs with sides gives you a Portuguese barbecue meal you can consider sharing.",
+      "food": "Choosing chicken or ribs with sides gives you a food stop rather than just a drink."
+    }
   }
 ]
