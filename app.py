@@ -7,6 +7,7 @@ import math
 import mimetypes
 import os
 import re
+import random
 import sqlite3
 import time
 from contextlib import closing
@@ -133,10 +134,15 @@ def top_ids(scored):
     return [source_id for score, source_id in scored if round(score, 6) == best]
 
 
-def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=None, mood=None):
+def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=None, mood=None, rank_by_cosine=False,
+             *, min_minutes=0, min_budget=0, budget_exclusive=False):
     receipt, rows = stored() if snapshot is None else snapshot
     eligible = [(row, vector) for row, vector in rows
-                if row["kind"] == "activity" and row["minutes"] <= minutes and row["cost"] <= budget
+                if row["kind"] == "activity"
+                and row["minutes"] >= min_minutes
+                and row["cost"] >= min_budget
+                and (minutes is None or row["minutes"] <= minutes)
+                and (budget is None or (row["cost"] < budget if budget_exclusive else row["cost"] <= budget))
                 and (max_distance is None or (row.get("distance_miles") is not None
                                               and row["distance_miles"] <= max_distance))]
     signals = analyze(mood[0]) if mood is not None else None
@@ -159,7 +165,7 @@ def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=Non
         ranked = sorted(((cosine(vector, candidate), row) for row, candidate in eligible),
                         key=lambda item: (-item[0], item[1]["id"]))
         best_eligible_similarity = round(ranked[0][0], 6)
-        accepted = [(score, row) for score, row in ranked if score >= MIN_SIMILARITY]
+        accepted = ranked if rank_by_cosine else [(score, row) for score, row in ranked if score >= MIN_SIMILARITY]
         vector_leaders = top_ids([(score, row["id"]) for score, row in accepted])
         if mood is None:
             passages = [dict(row, cosine_similarity=round(score, 6)) for score, row in accepted[:limit]]
@@ -176,19 +182,20 @@ def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=Non
                 inferred = signals["inferred"] & traits
                 explicit = (signals["intents"] | signals["specific"] | signals["required"]) & traits
                 supported = bool(keywords or matching_presets or inferred or explicit)
-                if "discover" not in signals["cues"] and not supported and similarity < 0.30:
+                if not rank_by_cosine and "discover" not in signals["cues"] and not supported and similarity < 0.30:
                     continue
                 keyword_bonus = 0.12 * min(len(keywords), 3) / 3
                 preset_bonus = 0.08 * len(matching_presets) / max(len(presets), 1)
                 mapped_bonus = min(0.12, 0.035 * len(inferred)) + min(0.14, 0.07 * len(explicit))
                 matches.append(dict(
                     row, cosine_similarity=round(similarity, 6),
-                    match_score=round(similarity + keyword_bonus + preset_bonus + mapped_bonus, 6),
+                    match_score=round(similarity if rank_by_cosine else similarity + keyword_bonus + preset_bonus + mapped_bonus, 6),
                     matched_keywords=sorted(keywords), matched_presets=sorted(matching_presets),
                     matched_signals=sorted((inferred | explicit) - matching_presets - keywords),
                 ))
-            matches.sort(key=lambda row: (-row["match_score"], -row["cosine_similarity"], row["id"]))
-            if "discover" in signals["cues"]:
+            if not rank_by_cosine:
+                matches.sort(key=lambda row: (-row["match_score"], -row["cosine_similarity"], row["id"]))
+            if not rank_by_cosine and "discover" in signals["cues"]:
                 first, rest, seen = [], [], set()
                 for row in matches:
                     primary = next(iter(row.get("moods", [])), None)
@@ -262,10 +269,40 @@ def answer(question, minutes, budget):
     }
 
 
-def browse(question, minutes, budget, max_distance, mood=None):
+def surprise_picks(cards, limit=12):
+    def categories(card):
+        minutes, cost = card["minutes"], card["cost"]
+        duration = 0 if minutes <= 15 else 1 if minutes <= 30 else 2 if minutes < 60 else 3
+        price = 0 if cost == 0 else 1 if cost < 15 else 2 if cost <= 30 else 3 if cost < 45 else 4
+        return (next(iter(card.get("moods", [])), ""), duration, price)
+
+    pool = [(card, categories(card)) for card in cards]
+    random.shuffle(pool)
+    counts = [{}, {}, {}]
+    picks = []
+    while pool and len(picks) < limit:
+        index = min(range(len(pool)), key=lambda index: sum(
+            count.get(value, 0) for count, value in zip(counts, pool[index][1])
+        ))
+        card, category = pool.pop(index)
+        picks.append(card)
+        for count, value in zip(counts, category):
+            count[value] = count.get(value, 0) + 1
+    return picks
+
+
+def browse(question, minutes, budget, max_distance, mood=None, rank_by_cosine=False,
+           *, min_minutes=0, min_budget=0, budget_exclusive=False, surprise=False):
     snapshot = stored()
-    trace = retrieve(question, minutes, budget, limit=12,
-                     max_distance=max_distance, snapshot=snapshot, mood=mood)
+    open_preferences = (not mood or not any(mood)) and minutes is None and budget is None and max_distance is None
+    if surprise and open_preferences and not min_minutes and not min_budget:
+        trace = {"retrieved": surprise_picks(card for card, _ in snapshot[1] if card["kind"] == "activity")}
+    else:
+        trace = retrieve(question, minutes, budget, limit=36 if surprise else 12,
+                         max_distance=max_distance, snapshot=snapshot, mood=mood, rank_by_cosine=rank_by_cosine,
+                         min_minutes=min_minutes, min_budget=min_budget, budget_exclusive=budget_exclusive)
+        if surprise:
+            trace["retrieved"] = surprise_picks(trace["retrieved"])
     selection = {
         "question": question, "minutes": minutes, "budget": budget,
         "max_distance": max_distance,
@@ -463,8 +500,17 @@ class Handler(BaseHTTPRequestHandler):
                 mood = (note, presets)
                 question = ". ".join(filter(None, [note, ", ".join(sorted(presets))]))
                 question = question or "Suggest an activity for a short break."
-            minutes = int(payload["minutes"])
-            budget = float(payload["budget"])
+            rank_by_cosine = self.path == "/browse" and mood is not None and payload.get("rank_by_cosine") is True
+            minutes = None if rank_by_cosine and payload["minutes"] is None else int(payload["minutes"])
+            budget = None if rank_by_cosine and payload["budget"] is None else float(payload["budget"])
+            min_minutes = int(payload.get("min_minutes", 0)) if rank_by_cosine else 0
+            min_budget = float(payload.get("min_budget", 0)) if rank_by_cosine else 0
+            budget_exclusive = rank_by_cosine and payload.get("budget_exclusive") is True
+            surprise = rank_by_cosine and payload.get("surprise") is True
+            if min_minutes < 0 or (minutes is not None and min_minutes > minutes):
+                raise ValueError
+            if not math.isfinite(min_budget) or min_budget < 0 or (budget is not None and min_budget > budget):
+                raise ValueError
             distance = payload.get("max_distance_miles")
             if distance is not None:
                 distance = float(distance)
@@ -472,14 +518,20 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError
             if self.path == "/vend" and not isinstance(activity_id, str):
                 raise ValueError
-            if not question or (mood is None and len(question) > 500) or minutes <= 0 or not math.isfinite(budget) or budget < 0:
+            if not question or (mood is None and len(question) > 500):
+                raise ValueError
+            if minutes is not None and minutes <= 0:
+                raise ValueError
+            if budget is not None and (not math.isfinite(budget) or budget < 0):
                 raise ValueError
         except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
             self.send_json(400, {"error": "Check the question, minutes, budget, distance, or selected activity."})
             return
         try:
             if self.path == "/browse":
-                self.send_json(200, browse(question, minutes, budget, distance, mood))
+                self.send_json(200, browse(question, minutes, budget, distance, mood, rank_by_cosine,
+                                           min_minutes=min_minutes, min_budget=min_budget,
+                                           budget_exclusive=budget_exclusive, surprise=surprise))
             elif self.path == "/vend":
                 self.send_vend(vend(question, minutes, budget, activity_id))
             else:

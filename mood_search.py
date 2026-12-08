@@ -79,10 +79,10 @@ def eligible_for_mood(activity, signals):
 def preference_notices(signals, minutes, budget, distance):
     notices = []
     cues = signals["cues"]
-    if "free" in cues and budget > 0:
+    if "free" in cues and (budget is None or budget > 0):
         notices.append("You mentioned spending nothing. Choose Free in preferences to apply that limit.")
     requested = signals["requested_minutes"]
-    if "short_time" in cues and minutes > (requested if requested is not None else 15):
+    if "short_time" in cues and (minutes is None or minutes > (requested if requested is not None else 15)):
         hint = f"{requested} minutes" if requested is not None else "a shorter time"
         notices.append(f"Your note suggests {hint}. You can adjust the time limit in preferences.")
     if "distance" in cues and (distance is None or distance > 1):

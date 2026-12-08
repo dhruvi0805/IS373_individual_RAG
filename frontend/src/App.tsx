@@ -1,28 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { readLimits } from "./dialogue";
 
 const moodOptions = [
   ["Creative", "brush"], ["Playful", "smile"], ["Relaxed", "leaf"], ["Active", "bolt"],
   ["Focused", "target"], ["Social", "people"], ["Adventurous", "compass"], ["Curious", "search"],
 ] as const;
-const times = ["15 min", "30 min", "45 min", "1 hour", "2 hours"];
-const minuteLimits = [15, 30, 45, 60, 120];
-const budgets = ["Free", "Up to $10", "Up to $30", "Up to $50", "Up to $75"];
-const budgetLimits = [0, 10, 30, 50, 75];
+const timePresets = [
+  { label: "10–15 mins", min: 10, max: 15 },
+  { label: "15–30 mins", min: 15, max: 30 },
+  { label: "30 mins–1 hr", min: 30, max: 60 },
+  { label: "1 hr+", min: 60, max: null },
+] as const;
+const budgetPresets = [
+  { label: "Free", min: 0, max: 0, exclusive: false },
+  { label: "Under $15", min: 0, max: 15, exclusive: true },
+  { label: "$15–$30", min: 15, max: 30, exclusive: false },
+  { label: "$45+", min: 45, max: null, exclusive: false },
+] as const;
+type TimePreset = typeof timePresets[number];
+type BudgetPreset = typeof budgetPresets[number];
 const distanceLimits = [1, 3, 5, 10, null];
 const distanceLabels = ["Within 1 mile", "Within 3 miles", "Within 5 miles", "Within 10 miles", "Anywhere"];
 const dropDuration = 680;
 const landedPause = 1500;
 const steps = [
-  { label: "Mood", title: "What’s your mood?", currency: "Mood coins", tip: "Write how you’re feeling, choose a mood below, or do both.", icon: "smile" },
+  { label: "Mood", title: "What’s your mood?", currency: "Mood coins", tip: "Choose any moods that fit.", icon: "smile" },
   { label: "Time", title: "How much time do you have?", currency: "Time coins", tip: "Make room for a quick break or a longer outing.", icon: "clock" },
   { label: "Budget", title: "What’s your budget?", currency: "Budget bills", tip: "Choose what you feel comfortable spending.", icon: "bill" },
   { label: "Distance", title: "How far from NJIT?", currency: "Distance tokens", tip: "Maximum one-way distance from the Newark campus.", icon: "pin" },
 ] as const;
 
-type Preferences = { moods: string[]; moodNote: string; time: number; budget: number; distance: number };
-type Stage = "wizard" | "edit" | "loading" | "browse" | "dispensing" | "receipt";
-const initial: Preferences = { moods: [], moodNote: "", time: 2, budget: 0, distance: 4 };
+type Preferences = { moods: string[]; moodNote: string; time?: number | null; budget?: number | null; distance?: number | null; timePreset?: TimePreset; budgetPreset?: BudgetPreset };
+type Stage = "dialogue" | "wizard" | "edit" | "loading" | "browse" | "dispensing" | "receipt";
+const initial: Preferences = { moods: [], moodNote: "" };
 const sorts = ["Best match", "Price", "Time"] as const;
 type Sort = typeof sorts[number];
 
@@ -99,9 +110,13 @@ function query(prefs: Preferences) {
   return {
     mood_note: prefs.moodNote.trim(),
     mood_presets: prefs.moods,
-    minutes: minuteLimits[prefs.time],
-    budget: budgetLimits[prefs.budget],
-    max_distance_miles: distanceLimits[prefs.distance],
+    minutes: prefs.time ?? null,
+    budget: prefs.budget ?? null,
+    min_minutes: prefs.timePreset?.min,
+    min_budget: prefs.budgetPreset?.min,
+    budget_exclusive: prefs.budgetPreset?.exclusive,
+    max_distance_miles: prefs.distance ?? null,
+    rank_by_cosine: true,
   };
 }
 
@@ -134,6 +149,7 @@ const paths: Record<string, ReactNode> = {
   bookmark: <path d="M6 4h12v16l-6-4-6 4V4Z" />,
   history: <><path d="M4 12a8 8 0 1 0 1-4m-1-4v5h5m3-2v5l3 2" /></>,
   more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
+  send: <path d="M12 19V5m-6 6 6-6 6 6" />,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
   back: <path d="M20 12H5m6-6-6 6 6 6" />,
   down: <path d="M12 4v15m-6-6 6 6 6-6" />,
@@ -212,8 +228,66 @@ function ActivityStats({ activity }: { activity: Activity }) {
   </dl>;
 }
 
+function TimeOptions({ preferences, onSelect, onAny }: {
+  preferences: Preferences; onSelect: (preset: TimePreset) => void; onAny?: () => void;
+}) {
+  return <div className="options dialogue-presets" role="group" aria-label="Time presets">
+    {timePresets.map(preset => <button key={preset.label} type="button"
+      aria-pressed={preferences.timePreset === preset} onClick={() => onSelect(preset)}>{preset.label}</button>)}
+    {onAny && <button type="button" className="dialogue-any-option" onClick={onAny}>Any time</button>}
+  </div>;
+}
+
+function BudgetControl({ preferences, onChange, onRelease, direct = false }: {
+  preferences: Preferences;
+  onChange: (budget: number | null, preset?: BudgetPreset) => void;
+  onRelease?: (budget: number) => void;
+  direct?: boolean;
+}) {
+  const { budget, budgetPreset } = preferences;
+  const [sliderValue, setSliderValue] = useState<number>();
+  const value = (onRelease ? sliderValue : undefined) ?? Math.min(100, budget ?? budgetPreset?.min ?? 0);
+  const label = sliderValue !== undefined && onRelease ? `$${sliderValue}` : direct ? ""
+    : budgetPreset?.label ?? (budget == null ? "Any budget" : `Up to $${budget}`);
+  return <div className="dialogue-budget">
+    <div className="dialogue-limit">
+      {!direct && <label htmlFor="dialogue-budget">Budget</label>}
+      <output htmlFor="dialogue-budget">{label}</output>
+      <input id="dialogue-budget" type="range" min={0} max={100} value={value}
+        aria-label={direct ? "Budget" : undefined} aria-valuetext={`$${value}`}
+        onChange={event => {
+          const amount = Number(event.target.value);
+          if (onRelease) setSliderValue(amount);
+          else onChange(amount);
+        }}
+        onPointerDown={event => {
+          if (onRelease && event.isPrimary && event.button === 0) event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerUp={event => {
+          if (event.isPrimary && event.button === 0) onRelease?.(Number(event.currentTarget.value));
+        }}
+        onKeyDown={event => {
+          if (onRelease && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            onRelease(Number(event.currentTarget.value));
+          }
+        }} />
+      <div className="dialogue-budget-ends"><span>$0</span><span>$100</span></div>
+    </div>
+    <div className="options dialogue-presets" role="group" aria-label="Budget presets">
+      {budgetPresets.map(preset => <button key={preset.label} type="button"
+        aria-pressed={budgetPreset === preset || (preset.max === 0 && budget === 0 && !budgetPreset)}
+        onClick={() => { setSliderValue(undefined); onChange(preset.max, preset); }}>{preset.label}</button>)}
+      <button type="button" className="dialogue-any-option"
+        onClick={() => { setSliderValue(undefined); onChange(null); }}>Any budget</button>
+    </div>
+  </div>;
+}
+
 export default function App() {
-  const [stage, setStage] = useState<Stage>("wizard");
+  const [stage, setStage] = useState<Stage>("dialogue");
+  const [reply, setReply] = useState("");
+  const sendButton = useRef<HTMLButtonElement>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Preferences>(initial);
   const [preferences, setPreferences] = useState<Preferences>(initial);
@@ -224,6 +298,12 @@ export default function App() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [seen, setSeen] = useState<Record<string, Activity>>({});
   const [error, setError] = useState("");
+  const [processing, setProcessing] = useState({ choice: "", continuousPan: false });
+  const [failedSearch, setFailedSearch] = useState<{ preferences: Preferences; surprise: boolean; choice: string; continuousPan: boolean } | null>(null);
+  const [wizardFading, setWizardFading] = useState(false);
+  const wizardTimer = useRef<number | undefined>(undefined);
+  const searchInProgress = useRef(false);
+  useEffect(() => () => window.clearTimeout(wizardTimer.current), []);
   const [hovered, setHovered] = useState<string | null>(null);
   const [detail, setDetail] = useState<Activity | null>(null);
   const [purchase, setPurchase] = useState<Purchase | null>(null);
@@ -240,7 +320,7 @@ export default function App() {
   const dispenseLock = useRef(false);
   const chosen = purchase?.activity;
   const packLanded = Boolean(chosen) && (stage === "receipt" || (stage === "dispensing" && !dropping));
-  const closeup = stage === "wizard" || stage === "edit";
+  const closeup = stage === "dialogue" || stage === "wizard" || stage === "edit";
   const stocked = stage === "browse" || stage === "dispensing" || stage === "receipt";
   const busy = stage === "loading" || stage === "dispensing";
 
@@ -253,7 +333,7 @@ export default function App() {
       touchButton.current?.focus({ preventScroll: true });
       focusDestination.current = false;
     }
-  }, [stage, step, closeup]);
+  }, [stage, step, closeup, draft.moodNote, draft.time, draft.budget]);
 
   const ranked = useMemo(() => {
     if (sort === "Price") return [...activities].sort((a, b) => a.price - b.price);
@@ -264,9 +344,13 @@ export default function App() {
   const drawerActivities = (drawer === "saved" ? saved : drawer === "history" ? history : [])
     .flatMap(id => seen[id] ? [seen[id]] : []);
   const currency = closeup ? draft : preferences;
-  const moodSelection = [draft.moodNote.trim() && "Note added", draft.moods.length > 0 && `${draft.moods.length} selected`].filter(Boolean).join(" · ");
 
   const goToStep = (index: number) => {
+    window.clearTimeout(wizardTimer.current);
+    wizardTimer.current = undefined;
+    setWizardFading(false);
+    setError("");
+    setFailedSearch(null);
     focusDestination.current = true;
     setStep(index);
   };
@@ -274,14 +358,15 @@ export default function App() {
   const startOver = () => {
     focusDestination.current = true;
     setDraft(initial);
+    setReply("");
     setError("");
-    setStep(0);
+    goToStep(0);
     setPurchase(null);
     setDropping(null);
     setShowReceipt(false);
     setDetail(null);
     setDrawer(null);
-    setStage("wizard");
+    setStage("dialogue");
   };
 
   const edit = () => {
@@ -291,19 +376,29 @@ export default function App() {
     setStage("edit");
   };
 
-  const activate = async () => {
-    const returnStage = closeup && stage === "edit" ? "edit" : "wizard";
+  const activate = async (submitted = draft, surprise = false, choice = "", continuousPan = false) => {
+    if (searchInProgress.current) return;
+    searchInProgress.current = true;
+    const returnStage = stage === "edit" || stage === "dialogue" ? stage : "wizard";
     setError("");
+    setFailedSearch(null);
+    setProcessing({ choice, continuousPan });
     setStage("loading");
     try {
-      const result = await request<BrowseResult>("/browse", query(draft));
+      const response = request<BrowseResult>("/browse", { ...query(submitted), surprise });
+      const minimumPan = continuousPan || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+      const [result] = await Promise.all([
+        response,
+        minimumPan ? new Promise<void>(resolve => window.setTimeout(resolve, minimumPan)) : undefined,
+      ]);
       const picks = result.retrieved.map(toActivity);
       setActivities(picks);
+      if (surprise) setSort("Best match");
       setNotices(result.preference_notices ?? []);
       setEmptyMessage(result.empty_message ?? "No matching snacks.");
       setBrowseToken(result.browse_token);
       setSeen(current => ({ ...current, ...Object.fromEntries(picks.map(pick => [pick.id, pick])) }));
-      setPreferences(draft);
+      setPreferences(submitted);
       setPurchase(null);
       setHovered(null);
       focusDestination.current = true;
@@ -311,8 +406,42 @@ export default function App() {
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Unable to stock the machine.");
       focusDestination.current = true;
+      setFailedSearch({ preferences: submitted, surprise, choice, continuousPan });
       setStage(returnStage);
+    } finally {
+      searchInProgress.current = false;
     }
+  };
+
+  const awaitingDetails = Boolean(draft.moodNote.trim());
+  const needsTime = draft.time === undefined;
+  const needsBudget = draft.budget === undefined;
+  const dialogueQuestion = !awaitingDetails ? "Hey, how are you feeling today?"
+    : needsTime ? "How much time do you have?"
+    : needsBudget ? "What’s your budget?" : "Ready to find your picks?";
+  const onBudgetScreen = awaitingDetails && !needsTime;
+
+  const updateDialogue = (updated: Preferences) => {
+    focusDestination.current = true;
+    setError("");
+    setDraft(updated);
+    setReply("");
+    if (updated.time !== undefined && updated.budget !== undefined) void activate(updated);
+  };
+
+  const submitReply = () => {
+    const text = reply.trim();
+    if (text) updateDialogue({ ...draft, ...readLimits(text), moodNote: text });
+  };
+
+  const skipToQuickPicks = () => {
+    const captured = { ...draft, ...readLimits(reply) };
+    setDraft({ ...captured, moodNote: [draft.moodNote, reply.trim()].filter(Boolean).join(". ").slice(0, 500),
+      time: captured.time === undefined ? 45 : captured.time, budget: captured.budget === undefined ? 0 : captured.budget });
+    setReply("");
+    setError("");
+    goToStep(0);
+    setStage("wizard");
   };
 
   const printReceipt = async (pick: Purchase) => {
@@ -372,49 +501,96 @@ export default function App() {
     setSaved(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
   };
 
+  const advanceWizard = (updated: Preferences, fade = false) => {
+    if (wizardTimer.current !== undefined) return;
+    setDraft(updated);
+    if (!fade || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      goToStep(step + 1);
+      return;
+    }
+    setWizardFading(true);
+    wizardTimer.current = window.setTimeout(() => goToStep(step + 1), 350);
+  };
+
+  const selectBudget = (budget: number | null, budgetPreset?: BudgetPreset) => {
+    const updated = { ...draft, budget, budgetPreset };
+    const choice = budgetPreset?.label ?? (budget === null ? "Any budget" : `$${budget}`);
+    void activate(updated, false, choice, true);
+  };
+
   function preferenceControl(index: number) {
+    const wizard = stage === "wizard";
+    const distanceIndex = distanceLimits.indexOf(draft.distance ?? null);
+    const distanceLabel = distanceLabels[distanceIndex] ?? `Within ${draft.distance} miles`;
+    const selectDistance = (selected: number) => {
+      const updated = { ...draft, distance: distanceLimits[selected] };
+      setDraft(updated);
+      if (wizard) void activate(updated, false, distanceLabels[selected], true);
+    };
     if (index === 3) return <div className="distance-control">
-      <output htmlFor="distance">{distanceLabels[draft.distance]}</output>
-      <input id="distance" type="range" min={0} max={4} step={1} value={draft.distance}
-        aria-label="Distance from NJIT" aria-valuetext={distanceLabels[draft.distance]}
-        style={{ "--progress": `${draft.distance * 25}%` } as CSSProperties}
-        onChange={event => setDraft({ ...draft, distance: Number(event.target.value) })} />
+      <output htmlFor="distance">{distanceLabel}</output>
+      <input id="distance" type="range" min={0} max={4} step={1} value={distanceIndex < 0 ? 4 : distanceIndex}
+        aria-label="Distance from NJIT" aria-valuetext={distanceLabel}
+        style={{ "--progress": `${(distanceIndex < 0 ? 4 : distanceIndex) * 25}%` } as CSSProperties}
+        onChange={event => setDraft({ ...draft, distance: distanceLimits[Number(event.target.value)] })}
+        onPointerDown={event => {
+          if (wizard && event.isPrimary && event.button === 0) event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerUp={event => {
+          if (wizard && event.isPrimary && event.button === 0) selectDistance(Number(event.currentTarget.value));
+        }}
+        onKeyDown={event => {
+          if (wizard && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            selectDistance(Number(event.currentTarget.value));
+          }
+        }} />
       <div className="distance-labels">
-        {distanceLabels.map((label, i) => <button key={label} aria-pressed={i === draft.distance}
-          onClick={() => setDraft({ ...draft, distance: i })}>{label}</button>)}
+        {distanceLabels.map((label, i) => <button key={label} aria-pressed={distanceLimits[i] === (draft.distance ?? null)}
+          onClick={() => selectDistance(i)}>{label}</button>)}
       </div>
     </div>;
     if (index === 0) return <div className="mood-control">
-      <label className="mood-note">
+      {stage === "edit" && <label className="mood-note">
         <span>In your own words <small>Optional</small></span>
         <textarea rows={2} maxLength={500} placeholder="I’m restless and want to get outside…"
           value={draft.moodNote} onChange={event => setDraft({ ...draft, moodNote: event.target.value })} />
-      </label>
+      </label>}
       <div className="mood-choices">
-        <span className="mood-choices-label">Pick any that fit</span>
+        <span className="mood-choices-label">{wizard ? "Pick a mood" : "Pick any that fit"}</span>
         <div className="options mood-options" role="group" aria-label="Mood choices">
           {moodOptions.map(([label, icon]) => {
             const selected = draft.moods.includes(label);
             return <button key={label} aria-pressed={selected}
-              onClick={() => setDraft({ ...draft, moods: selected ? draft.moods.filter(mood => mood !== label) : [...draft.moods, label] })}>
+              onClick={() => wizard ? advanceWizard({ ...draft, moods: [label] })
+                : setDraft({ ...draft, moods: selected ? draft.moods.filter(mood => mood !== label) : [...draft.moods, label] })}>
               <Icon name={icon} /><span>{label}</span>
             </button>;
           })}
         </div>
+        {wizard && <button className="text-button" onClick={() => advanceWizard({ ...draft, moods: [] })}>Skip</button>}
       </div>
     </div>;
-    const kind = index === 1 ? "time" : "budget";
-    return <div className="options single-options">
-      {(index === 1 ? times : budgets).map((label, i) => <button key={label} aria-pressed={draft[kind] === i}
-        onClick={() => setDraft({ ...draft, [kind]: i })}><Icon name={steps[index].icon} /><span>{label}</span></button>)}
-    </div>;
+    if (index === 1) {
+      const selectTime = (timePreset?: TimePreset) => {
+        const updated = { ...draft, time: timePreset?.max ?? null, timePreset };
+        if (wizard) advanceWizard(updated);
+        else setDraft(updated);
+      };
+      return <TimeOptions preferences={draft} onSelect={selectTime} onAny={() => selectTime()} />;
+    }
+    return <BudgetControl preferences={draft} onChange={(budget, budgetPreset) => {
+      const updated = { ...draft, budget, budgetPreset };
+      if (wizard) advanceWizard(updated);
+      else setDraft(updated);
+    }} onRelease={wizard ? budget => advanceWizard({ ...draft, budget, budgetPreset: undefined }, true) : undefined} />;
   }
 
   const receiptBackdrop = (stage === "dispensing" && packLanded) || showReceipt;
 
   return <main className={`app${receiptBackdrop ? " has-receipt-backdrop" : ""}`}>
     <section className="station" aria-label="Dopamenu activity vending machine">
-        <div className={`viewport ${closeup ? "is-close" : ""} ${stage === "loading" ? "is-stocking" : ""} ${stage === "dispensing" || (stage === "receipt" && showReceipt) ? "is-vending" : ""}`}>
+        <div className={`viewport ${closeup ? "is-close" : ""} ${stage === "loading" ? (processing.continuousPan ? "is-stocking is-panning-out" : "is-stocking") : ""} ${stage === "dispensing" || (stage === "receipt" && showReceipt) ? "is-vending" : ""}`}>
           <div className="viewport-grid" />
           {!closeup && <div className="filters" role="group" aria-label="Shelf filters and machine controls">
             <label className="sort-control">
@@ -446,7 +622,7 @@ export default function App() {
                 })}
               </div>
               {!ranked.length && stocked && <div className="glass-message">{emptyMessage}<br /><button onClick={edit}>Edit preferences <Icon name="arrow" /></button></div>}
-              {stage === "loading" && <div className="glass-message micro" role="status">STOCKING YOUR SHELVES…</div>}
+              {stage === "loading" && <div className="glass-message micro" role="status">Processing order…</div>}
             </div>
 
             <div className="screen-frame">
@@ -457,9 +633,52 @@ export default function App() {
                   <span><i /> SYSTEM ONLINE <button className="machine-menu" aria-label="Machine menu" aria-haspopup="dialog"
                     onClick={() => setDrawer("menu")}><Icon name="more" /></button></span>
                 </div>
-                {error && <p role="alert" className="machine-error">{error}</p>}
-                {stage === "wizard" ? <>
-                  <div className={`wizard-content${step === 0 ? " mood-step" : ""}`} key={step}>
+                {error && <div className="machine-error" role="alert">
+                  <p>{error}</p>
+                  {failedSearch && <button className="text-button" onClick={() =>
+                    void activate(failedSearch.preferences, failedSearch.surprise, failedSearch.choice, failedSearch.continuousPan)}>Try again</button>}
+                </div>}
+                {stage === "dialogue" ? <>
+                  <div className="wizard-content mood-step dialogue-content">
+                    <div className="question">
+                      <h2 ref={screenTitle} tabIndex={-1}>{dialogueQuestion}</h2>
+                    </div>
+                    {awaitingDetails ? <>
+                      {needsTime ? <TimeOptions preferences={draft}
+                        onSelect={timePreset => updateDialogue({ ...draft, time: timePreset.max, timePreset })} />
+                        : <BudgetControl preferences={draft} direct onChange={selectBudget} onRelease={selectBudget} />}
+                      {needsTime && <button className="primary-button dialogue-surprise" onClick={() => void activate(draft, true)}>Surprise me</button>}
+                    </> : <><form className="dialogue-composer" onSubmit={event => { event.preventDefault(); submitReply(); }}>
+                      <div className="mood-note">
+                        <textarea aria-label="Your reply" rows={2} maxLength={500} value={reply} onChange={event => setReply(event.target.value)}
+                          onKeyDown={event => {
+                            if (event.nativeEvent.isComposing) return;
+                            if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && !reply.trim()) {
+                              event.preventDefault();
+                              setReply(event.currentTarget.placeholder);
+                              requestAnimationFrame(() => sendButton.current?.focus());
+                            }
+                            if (event.key === "Enter" && !event.shiftKey) {
+                              event.preventDefault();
+                              submitReply();
+                            }
+                          }}
+                          placeholder="I'm restless and bored and I have 20 mins..." />
+                      </div>
+                      <button className="primary-button dialogue-send" aria-label="Send" ref={sendButton} disabled={!reply.trim()}>
+                        <Icon name="send" />
+                      </button>
+                    </form>
+                    <button className="primary-button dialogue-surprise" onClick={() => void activate(initial, true)}>Surprise me</button>
+                    </>}
+                  </div>
+                  {!onBudgetScreen && <div className="screen-actions dialogue-footer">
+                    <button className="secondary-button dialogue-skip" onClick={skipToQuickPicks}>
+                      Skip to quick picks <Icon name="arrow" />
+                    </button>
+                  </div>}
+                </> : stage === "wizard" ? <>
+                  <div className={`wizard-content${step === 0 ? " mood-step" : ""}${wizardFading ? " wizard-fading" : ""}`} key={step} inert={wizardFading}>
                     <div className="progress" aria-label={`Step ${step + 1} of ${steps.length}`}>
                       {steps.map((item, index) => <div key={item.label} className={index <= step ? "filled" : ""} aria-current={index === step ? "step" : undefined}>
                         <i /> <span>{item.label}</span>
@@ -473,10 +692,8 @@ export default function App() {
                     {preferenceControl(step)}
                   </div>
                   <div className="screen-actions">
-                    {step > 0 ? <button className="text-button" onClick={() => goToStep(step - 1)}><Icon name="back" /> Back</button>
-                      : <span className="selection-label"><i /> {moodSelection || "Mood is optional"}</span>}
-                    <button className="primary-button" onClick={() => step === steps.length - 1 ? activate() : goToStep(step + 1)}>
-                      {step === steps.length - 1 ? "Find my fun" : "Next question"} <Icon name="arrow" />
+                    <button className="text-button" onClick={() => step > 0 ? goToStep(step - 1) : startOver()}>
+                      <Icon name="back" /> Back
                     </button>
                   </div>
                 </> : <>
@@ -491,7 +708,7 @@ export default function App() {
                   </div>
                   <div className="screen-actions">
                     <button className="text-button" onClick={() => { focusDestination.current = true; setStage("browse"); }}><Icon name="back" /> Cancel</button>
-                    <button className="primary-button" onClick={activate}>Find my fun <Icon name="arrow" /></button>
+                    <button className="primary-button" onClick={() => void activate(draft, false, "", true)}>Find my fun <Icon name="arrow" /></button>
                   </div>
                 </>}
               </div> : <button className="touchscreen mini-screen" disabled={busy} ref={touchButton} onClick={edit} aria-label="Edit preferences on the touchscreen">
@@ -499,9 +716,9 @@ export default function App() {
                 <span className="mini-content">
                   <span className="mini-icon"><Icon name={stage === "loading" ? "machine" : inspected?.icon ?? "sliders"} /></span>
                   <small className="micro" role="status">{stage === "dispensing" ? "PRINTING RECEIPT…" : stage === "loading" ? "PROCESSING" : inspected ? "ON THE SHELF" : "YOUR PICKS"}</small>
-                  <strong>{stage === "loading" ? "Getting your picks ready." : inspected?.name ?? "No exact matches."}</strong>
+                  <strong>{stage === "loading" ? "Processing order" : inspected?.name ?? "No exact matches."}</strong>
                   {stocked && notices.length > 0 && <span className="mini-location">{notices.join(" ")}</span>}
-                  <span className="mini-description">{stage === "loading" ? "One moment…" : inspected?.description ?? "Try widening your filters."}</span>
+                  <span className="mini-description">{stage === "loading" ? (processing.choice || "Getting your picks ready…") : inspected?.description ?? "Try widening your filters."}</span>
                   {stocked && inspected && <span className="mini-stats">{formatTime(inspected.time)} · {priceLabel(inspected.price)}</span>}
 
                 </span>
@@ -603,7 +820,7 @@ export default function App() {
           <a href="/demo">RAG demonstration and evidence</a>
           <button onClick={startOver}><Icon name="history" /> Start over <Icon name="arrow" /></button>
         </div>
-        <p className="menu-summary"><strong>Preferences</strong> {currency.moods.join(" + ") || (currency.moodNote.trim() ? "Mood note added" : "Any mood")} · {times[currency.time]} · {budgets[currency.budget]} · {distanceLabels[currency.distance]}</p>
+        <p className="menu-summary"><strong>Preferences</strong> {currency.moods.join(" + ") || (currency.moodNote.trim() ? "Mood note added" : "Any mood")} · {currency.timePreset?.label ?? (currency.time == null ? "Any time" : formatTime(currency.time))} · {currency.budgetPreset?.label ?? (currency.budget == null ? "Any budget" : currency.budget === 0 ? "Free" : `Up to $${currency.budget}`)} · {currency.distance == null ? "Anywhere" : `Within ${currency.distance} miles`}</p>
       </div>
     </Dialog>}
 

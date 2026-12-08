@@ -419,3 +419,34 @@
 .receipt-evidence blockquote { margin: 8px 0; padding-left: 10px; border-left: 2px solid #98aa96; }
 .receipt-evidence ul { margin: 8px 0; padding-left: 18px; list-style: disc; }
 .receipt-evidence li + li { margin-top: 4px; }
+
+.dialogue-send { min-height: 34px; margin: 8px 0 0 auto; padding: 4px 10px; gap: 6px; }
+.dialogue-send:disabled { opacity: .5; cursor: default; }
+.dialogue-skip { margin: 14px auto 0; }
+.dialogue-limit { display: grid; grid-template-columns: 1fr 5rem; align-items: center; gap: 4px 12px; }
+.dialogue-limit label, .dialogue-limit output { color: #425740; font-size: 12px; font-weight: 800; }
+.dialogue-limit output { grid-column: 2; min-height: 1em; text-align: right; }
+.dialogue-limit input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: #48624a; }
+.dialogue-budget-ends { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 11px; color: #425740; }
+.dialogue-budget { display: grid; gap: 8px; }
+.dialogue-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.dialogue-content { display: flex; flex-direction: column; justify-content: safe center; align-items: center; text-align: center; }
+.dialogue-composer { position: relative; width: min(100%, 28rem); }
+.dialogue-composer .mood-note textarea { text-align: left; padding-right: 38px; resize: none; }
+.dialogue-composer .dialogue-send { position: absolute; right: 6px; bottom: 6px; min-height: 28px; width: 28px; margin: 0; padding: 0; }
+.dialogue-surprise { width: min(100%, 28rem); margin-top: 8px; }
+.dialogue-content > .dialogue-presets, .dialogue-content > .dialogue-budget { width: min(100%, 28rem); }
+.dialogue-presets .dialogue-any-option { grid-column: 1 / -1; }
+.dialogue-footer .dialogue-skip { position: relative; width: 100%; margin: 0; padding-inline: 34px; }
+.dialogue-footer .dialogue-skip svg { position: absolute; right: 12px; }
+
+.is-stocking:not(.is-panning-out) .cabinet {
+  --case-width: 170cqw;
+  --case-height: 145%;
+  --case-top: 51%;
+  --focus-x: -66%;
+  --focus-y: -44%;
+  transition-duration: .7s;
+}
+.wizard-content.wizard-fading { opacity: 0; transition: opacity .35s ease; }
