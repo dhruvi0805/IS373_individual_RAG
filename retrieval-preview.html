@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dopamenu | Activity retrieval</title>
+<title>Dopamenu | Recommendation preview</title>
 <style>
   :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #27231f; background: #faf6ed; }
   body { margin: 0; }
@@ -25,23 +25,25 @@
 </style>
 <main>
   <a href="/">Back to the vending machine</a>
-  <h1>Activity retrieval</h1>
+  <h1>Recommendation preview</h1>
   <form>
     <label for="message">What feels right today?</label>
     <textarea id="message" required maxlength="500" rows="3">I need a little win today.</textarea>
-    <button type="submit">Find candidates</button>
+    <button type="submit" value="recommend">Get recommendations</button>
+    <button type="submit" value="retrieve">Inspect vector matches</button>
   </form>
   <div class="examples" aria-label="Example messages">
     <button type="button" data-message="I need a little win today.">A little win</button>
     <button type="button" data-message="I’m exhausted and want to make something on my own. I have $15 and 30 minutes.">Low energy and a budget</button>
     <button type="button" data-message="I’m restless and want something free outdoors.">Free and outdoors</button>
+    <button type="button" data-message="I want something free and only have 4 minutes.">No eligible matches</button>
   </div>
   <p id="feedback" role="status"></p>
   <section id="result" hidden>
     <h2>Extracted requirements</h2>
     <dl></dl>
-    <h2>Closest activities by cosine similarity</h2>
-    <p>These are candidates. Budget and time filtering are part of the next sprint.</p>
+    <h2 id="result-title"></h2>
+    <p id="result-note"></p>
     <ol></ol>
   </section>
 </main>
@@ -62,7 +64,16 @@
     return element;
   }
 
-  function render(data) {
+  function rankingDetail(candidate) {
+    const cost = candidate.max_cost === 0 ? 'Free'
+      : candidate.min_cost === candidate.max_cost ? `$${candidate.max_cost}`
+      : `$${candidate.min_cost}–$${candidate.max_cost}`;
+    const time = candidate.duration_min === candidate.duration_max
+      ? `${candidate.duration_max} min` : `${candidate.duration_min}–${candidate.duration_max} min`;
+    return `${cost} · ${time} · rank ${candidate.ranking_score.toFixed(3)}`;
+  }
+
+  function render(data, isRanking) {
     result.querySelector('dl').replaceChildren(...Object.entries(fields).flatMap(([key, label]) => {
       const raw = data.requirements[key];
       let value = Array.isArray(raw) ? raw.join(', ') : raw;
@@ -73,11 +84,20 @@
       if (!element.textContent && element.tagName === 'DD') element.textContent = 'Not specified';
       return element;
     }));
-    result.querySelector('ol').replaceChildren(...data.candidates.map(candidate => {
+    const items = isRanking ? data.recommendations : data.candidates;
+    result.querySelector('#result-title').textContent = isRanking
+      ? 'Selected activities' : 'Closest activities by cosine similarity';
+    result.querySelector('#result-note').textContent = isRanking
+      ? (data.reason || '') : 'Similarity shortlist before budget and time filtering.';
+    result.querySelector('ol').replaceChildren(...items.map(candidate => {
       const item = node('li', '');
       const title = node('a', candidate.name);
       title.href = `/source/${encodeURIComponent(candidate.activity_id)}`;
-      item.append(title, node('small', `${candidate.activity_id} · ${candidate.benefits.join(', ')} · cosine ${candidate.similarity.toFixed(3)}`));
+      const detail = isRanking
+        ? rankingDetail(candidate)
+        : `${candidate.benefits.join(', ')} · cosine ${candidate.similarity.toFixed(3)}`;
+      item.append(title, node('small', `${candidate.activity_id} · ${detail}`));
+      if (isRanking) item.append(node('div', candidate.explanation));
       return item;
     }));
     result.hidden = false;
@@ -88,18 +108,21 @@
     pending?.abort();
     const request = new AbortController();
     pending = request;
+    const isRanking = event.submitter?.value !== 'retrieve';
     result.hidden = true;
     feedback.textContent = 'Extracting requirements and searching activities…';
     try {
-      const response = await fetch('/retrieve', {
+      const response = await fetch(isRanking ? '/recommend' : '/retrieve', {
         method: 'POST', signal: request.signal, headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({message: message.value.trim()}),
       });
       const data = await response.json();
       if (request.signal.aborted) return;
       if (!response.ok) throw new Error(data.error || 'Enter a message and try again.');
-      feedback.textContent = `${data.candidates.length} candidates · ${data.embedding_model} · ${data.dimensions} dimensions`;
-      render(data);
+      feedback.textContent = isRanking
+        ? `${data.eligible_count} eligible · ${data.recommendations.length} selected${data.explanation_mode === 'catalog_fallback' ? ' · Catalog explanations' : ''}`
+        : `${data.candidates.length} candidates · ${data.embedding_model} · ${data.dimensions} dimensions`;
+      render(data, isRanking);
     } catch (error) {
       if (!request.signal.aborted) feedback.textContent = error.message;
     }

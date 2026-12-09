@@ -4,7 +4,7 @@ Based on [CHANGEDPLAN.md](../CHANGEDPLAN.md#phase-4-recommendation-ranking).
 
 ## Prerequisite check
 
-- [ ] Phase 3 supplies candidate IDs and scores, with cost and duration ranges available from Phase 2.
+- [x] Verified candidate IDs, similarity scores, and cost and duration ranges in the local sqlite-vec index.
 
 ## Scope
 
@@ -12,10 +12,14 @@ Apply explicit hard budget and duration limits, then rank by similarity and comp
 
 ## Acceptance checks
 
-- [ ] An over-budget or over-time record is excluded even if it has the highest similarity. A $0 limit selects free activities only.
-- [ ] One or zero eligible matches produces one or zero recommendations with a clear reason.
-- [ ] Explanations use the selected IDs and supported attributes. Record the scoring weights and tie-break rule.
+- [x] Unit checks excluded higher-similarity records whose maximum cost or duration exceeded the cap. The live $0 and ten-minute request returned two free activities of ten minutes or less.
+- [x] A single-match fixture returned one activity and explained why. A live four-minute request returned zero picks and explained why.
+- [x] Live explanations were associated with the selected catalog IDs. A test confirmed that invalid model facts trigger a catalog-only explanation.
 
 ## Definition of done
 
-The same inputs reproduce the selection, and every explanation can be traced to the matching activity.
+Two live runs of “I need a little win today” returned Make a tiny zine and Paper collage in that order. Both explanations mentioned accomplishment after the explanation selector was corrected. The local [preview](http://127.0.0.1:8001/retrieval-preview) links each pick to its activity record.
+
+## Scoring
+
+Apply the maximum cost and maximum duration of each activity against the supplied limits, then score the eight closest eligible records. Weights are cosine similarity 40%, desired benefits and goals 20%, mood 15%, energy 10%, social fit 10%, and duration 5%. Available signals are normalized when preferences are missing. Ties use higher cosine similarity and then ascending activity ID.

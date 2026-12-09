@@ -120,13 +120,16 @@ def retrieve_candidates(message, limit=8):
         if (len(vectors) != 1 or len(vectors[0]) != config["dimensions"]
                 or not all(map(math.isfinite, vectors[0])) or not any(vectors[0])):
             raise ValueError("Ollama returned an invalid query vector.")
+        if limit is None:
+            limit = max(1, db.execute("SELECT count(*) FROM activity_vectors").fetchone()[0])
         rows = db.execute("""
             WITH nearest AS (
                 SELECT activity_id, distance
                 FROM activity_vectors
                 WHERE embedding MATCH ? AND k = ?
             )
-            SELECT a.activity_id, a.name, a.category, a.benefits, a.energy_level,
+            SELECT a.activity_id, a.name, a.description, a.category, a.benefits,
+                   a.suitable_moods, a.suitable_goals, a.energy_level,
                    a.social_level, a.environment, a.min_cost, a.max_cost,
                    a.duration_min, a.duration_max, nearest.distance
             FROM nearest JOIN activities AS a USING (activity_id)
@@ -135,7 +138,8 @@ def retrieve_candidates(message, limit=8):
     candidates = []
     for row in rows:
         candidate = dict(row)
-        candidate["benefits"] = json.loads(candidate["benefits"])
+        for key in ("benefits", "suitable_moods", "suitable_goals"):
+            candidate[key] = json.loads(candidate[key])
         candidate["similarity"] = round(max(-1.0, min(1.0, 1 - candidate.pop("distance"))), 6)
         candidates.append(candidate)
     return {"requirements": needs, "embedding_model": EMBED_MODEL,

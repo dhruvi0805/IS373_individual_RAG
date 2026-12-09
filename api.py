@@ -10,6 +10,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from activity_ranking import recommend
 from activity_retrieval import retrieve_candidates
 
 from app import (
@@ -66,8 +67,11 @@ def retrieval_preview():
     return FileResponse(ROOT / "retrieval-preview.html")
 
 
-class RetrievalRequest(BaseModel):
+class ActivityMessage(BaseModel):
     message: str = Field(min_length=1, max_length=500, examples=["I need a little win today."])
+
+
+class RetrievalRequest(ActivityMessage):
     limit: int = Field(default=8, ge=5, le=10)
 
 
@@ -81,6 +85,18 @@ def retrieve(request: RetrievalRequest):
         return retrieve_candidates(message, request.limit)
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
         return error(503, "Activity retrieval is unavailable. Check Ollama and the activity index.")
+
+
+@api.post("/recommend", tags=["Recommendation ranking"], operation_id="recommend_activities")
+def recommendations(request: ActivityMessage):
+    """Return up to two eligible, ranked choices with catalog-grounded explanations."""
+    message = request.message.strip()
+    if not message:
+        return error(400, "Enter a message.")
+    try:
+        return recommend(message)
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+        return error(503, "Activity recommendations are unavailable. Check Ollama and the activity index.")
 
 
 @api.get("/favicon.png")
