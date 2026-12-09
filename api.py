@@ -1,6 +1,7 @@
 """FastAPI transport for the existing Dopamenu app."""
 
 import json
+import logging
 import math
 import sqlite3
 from contextlib import asynccontextmanager, closing
@@ -20,6 +21,8 @@ from app import (
     ANSWER_MODEL, EMBED_MODEL, FRONTEND, MOOD_PRESETS, ROOT, SOURCE,
     connect, stored, vend_selection,
 )
+
+LOGGER = logging.getLogger("dopamenu.api")
 
 
 def vector_health():
@@ -51,6 +54,7 @@ def health():
         return {"status": "ok", "sqlite_vec": vector_health(),
                 "embedding_model": EMBED_MODEL, "generation_model": ANSWER_MODEL}
     except sqlite3.Error:
+        LOGGER.exception("Health check failed")
         return error(503, "SQLite vector support is unavailable.")
 
 
@@ -112,7 +116,8 @@ def dialogue_result(request: DialogueRequest):
     try:
         return dialogue(message, str(request.session_id), request.preferences.model_dump(exclude_unset=True),
                         context=request.recent_context())
-    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
+        LOGGER.warning("Dialogue request failed: %s", exc)
         return error(503, "The machine couldn't find your picks. Try again.")
 
 
@@ -120,7 +125,8 @@ def dialogue_result(request: DialogueRequest):
 def feedback_result(request: FeedbackRequest):
     try:
         saved = save_feedback(request.browse_token, str(request.session_id), request.activity_id, request.feedback)
-    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
+        LOGGER.warning("Feedback request failed: %s", exc)
         return error(503, "Couldn't save feedback. Try again.")
     if not saved:
         return error(409, "These picks have expired. Refresh your recommendations to leave feedback.")
@@ -135,7 +141,8 @@ def retrieve(request: RetrievalRequest):
         return error(400, "Enter a message.")
     try:
         return retrieve_candidates(message, request.limit, context=request.recent_context())
-    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
+        LOGGER.warning("Retrieval request failed: %s", exc)
         return error(503, "Activity retrieval is unavailable. Check Ollama and the activity index.")
 
 
@@ -147,7 +154,8 @@ def recommendations(request: ActivityMessage):
         return error(400, "Enter a message.")
     try:
         return recommend(message, context=request.recent_context())
-    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
+        LOGGER.warning("Recommendation request failed: %s", exc)
         return error(503, "Activity recommendations are unavailable. Check Ollama and the activity index.")
 
 
@@ -238,7 +246,8 @@ def handle_post(path, raw_body):
                 raise ValueError
             try:
                 return vend_response(vend_selection(token, activity_id))
-            except (OSError, sqlite3.Error, ValueError):
+            except (OSError, sqlite3.Error, ValueError) as exc:
+                LOGGER.warning("Vend request failed: %s", exc)
                 return error(503, "The catalog or model service is unavailable.")
         question = payload.get("question", "").strip()
         mood = None
@@ -294,5 +303,6 @@ def handle_post(path, raw_body):
         return JSONResponse({**result, "answer": response or result["empty_message"],
                              "citations": [card["id"] for card in cards],
                              "citation_check": "valid source IDs" if cards else "no citations"})
-    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
+        LOGGER.warning("Legacy request failed for %s: %s", path, exc)
         return error(503, "The catalog or model service is unavailable.")

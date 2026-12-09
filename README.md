@@ -2,7 +2,20 @@
 
 The current prototype plan is in [CHANGEDPLAN.md](CHANGEDPLAN.md), with six implementation sprints in [new sprints](new%20sprints/). The notes below describe the existing demo and its earlier design.
 
-Dopamenu recommends an activity from a small catalog using a question, a time limit, and a budget. The [public Dopamenu demo](https://dopamenu.dhruvi.live/) runs real retrieval and language-model generation on DigitalOcean over HTTPS.
+Dopamenu recommends an activity from the 37-record active activity index using a mood note, context, time, budget, and distance preferences. The [public Dopamenu demo](https://dopamenu.dhruvi.live/) runs real retrieval and language-model generation on DigitalOcean over HTTPS.
+
+## Current runtime paths
+
+The vending-machine UI uses the current activity-index flow:
+
+- `POST /dialogue` handles conversational preferences and context.
+- `POST /browse` retrieves and ranks active activities for the wizard.
+- `POST /vend` validates a shortlisted activity and creates its receipt.
+- `POST /recommendation-feedback` stores feedback for a signed shortlist.
+
+The `/demo`, `/ask`, `/retrieve`, and `/recommend` routes remain available for the original assignment demonstration and retrieval diagnostics. They are compatibility/inspection routes and should not be confused with the primary vending-machine flow. The current activity records use IDs such as `ACT-101`; the original catalog records use IDs such as `ACT-01`.
+
+The repository currently contains catalog/activity ingestion and retrieval. It does not yet contain a separate research-paper ingestion pipeline; the research notes describe that as future work rather than a current runtime component.
 
 ## Assignment demonstration
 

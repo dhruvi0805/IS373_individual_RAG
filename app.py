@@ -3,6 +3,7 @@ import base64
 import hmac
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -15,6 +16,7 @@ from urllib.request import Request, urlopen
 
 from mood_search import analyze, profile
 
+LOGGER = logging.getLogger("dopamenu")
 ROOT = Path(__file__).resolve().parent
 FRONTEND = ROOT / "frontend/dist"
 SOURCE = ROOT / "corpus/catalog.json"
@@ -31,10 +33,18 @@ MOOD_FILLER = {"after", "feel", "feeling", "get", "just", "like", "need", "reall
 
 
 def model_request(path, payload):
+    started = time.perf_counter()
     request = Request(OLLAMA + path, json.dumps(payload).encode(),
                       {"Content-Type": "application/json"})
-    with urlopen(request, timeout=180) as response:
-        return json.load(response)
+    try:
+        with urlopen(request, timeout=180) as response:
+            result = json.load(response)
+    except OSError:
+        LOGGER.exception("Ollama request failed: %s", path)
+        raise
+    finally:
+        LOGGER.debug("Ollama request %s completed in %.0fms", path, (time.perf_counter() - started) * 1000)
+    return result
 
 
 def embed(texts, model):
@@ -46,8 +56,10 @@ def connect(*, vector=False):
         import sqlite_vec
 
         DATABASE.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(DATABASE)
+    db = sqlite3.connect(DATABASE, timeout=30)
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA busy_timeout = 30000")
+    db.execute("PRAGMA foreign_keys = ON")
     if vector:
         try:
             db.enable_load_extension(True)
@@ -118,17 +130,29 @@ def stored():
         if imported is None:
             raise ValueError("Catalog has no import record.")
         receipt = json.loads(imported["receipt"])
+        source_ids = receipt.get("source_ids")
+        if (not isinstance(source_ids, list) or not source_ids
+                or not all(isinstance(source_id, str) for source_id in source_ids)):
+            raise ValueError("Catalog import record has no valid source IDs.")
+        placeholders = ", ".join("?" for _ in source_ids)
         rows = [(json.loads(row["chunk"]), json.loads(row["vector"]))
-                for row in db.execute("SELECT chunk, vector FROM chunks ORDER BY id")]
+                for row in db.execute(
+                    f"SELECT chunk, vector FROM chunks WHERE id IN ({placeholders}) ORDER BY id",
+                    source_ids,
+                )]
     return receipt, rows
 
 
 def import_catalog_if_needed():
     try:
         receipt, rows = stored()
-        catalog_hash = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
+        raw = SOURCE.read_bytes()
+        catalog_hash = hashlib.sha256(raw).hexdigest()
+        source_ids = {row["id"] for row in json.loads(raw)}
         if (receipt["source_sha256"] == catalog_hash
                 and receipt["embedding_model"] == EMBED_MODEL
+                and set(receipt.get("source_ids", [])) == source_ids
+                and {row["id"] for row, _ in rows} == source_ids
                 and len(rows) == receipt["stored_chunks"]):
             return receipt
     except (sqlite3.Error, ValueError, KeyError):

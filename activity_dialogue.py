@@ -19,7 +19,10 @@ def dialogue(message, session_id, preferences, context=()):
         return {"follow_up": "Are you looking for something relaxing, active, or creative?"}
 
     with closing(connect()) as db:
-        receipt = json.loads(db.execute("SELECT receipt FROM imports").fetchone()[0])
+        imported = db.execute("SELECT receipt FROM imports").fetchone()
+        if imported is None:
+            raise ValueError("Catalog has no import record.")
+        receipt = json.loads(imported["receipt"])
     preferences = dict(preferences)
     moods = preferences.pop("moods", [])
     wanted_moods = {mood.casefold() for mood in moods}

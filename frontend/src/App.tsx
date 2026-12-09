@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { isPreferenceFollowUp, readLimits, readMoods } from "./dialogue";
+import { RequestError, request } from "./services/api";
+import type {
+  Activity, BrowseResult, BudgetPreset, Card, DialogueEntry, Feedback, Preferences, Purchase, Receipt, TimePreset,
+} from "./types";
 import robotImage from "./robot.png";
 
 const moodOptions = [
@@ -19,8 +23,6 @@ const budgetPresets = [
   { label: "$15–$30", min: 15, max: 30, exclusive: false },
   { label: "$45+", min: 45, max: null, exclusive: false },
 ] as const;
-type TimePreset = typeof timePresets[number];
-type BudgetPreset = typeof budgetPresets[number];
 const distanceLimits = [1, 3, 5, 10, null];
 const distanceLabels = ["Within 1 mile", "Within 3 miles", "Within 5 miles", "Within 10 miles", "Anywhere"];
 const dropDuration = 680;
@@ -32,36 +34,10 @@ const steps = [
   { label: "Distance", title: "How far from NJIT?", currency: "Distance tokens", tip: "Maximum one-way distance from the Newark campus.", icon: "pin" },
 ] as const;
 
-type Preferences = { moods: string[]; moodNote: string; time?: number | null; budget?: number | null; distance?: number | null; timePreset?: TimePreset; budgetPreset?: BudgetPreset };
 type Stage = "dialogue" | "wizard" | "edit" | "loading" | "browse" | "dispensing" | "receipt";
 const initial: Preferences = { moods: [], moodNote: "" };
 const sorts = ["Best matches", "Price", "Distance"] as const;
 type Sort = typeof sorts[number];
-
-type Card = {
-  id: string; title: string; passage: string; minutes: number; cost: number;
-  venue_name?: string; address?: string; source_url?: string; distance_miles?: number;
-  traits?: string[]; moods?: string[];
-  matched_keywords?: string[]; matched_presets?: string[]; matched_signals?: string[];
-  explanation?: string; energy_level?: string; tags?: string[]; motivation_requirement?: string | null;
-};
-type Activity = { id: string; name: string; wrapperName: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number; matches: string[]; explanation?: string; energy?: string; tags?: string[]; motivation?: string | null };
-type BrowseResult = {
-  retrieved: Card[]; browse_token: string; preference_notices?: string[]; empty_message?: string | null;
-  requirements?: { available_time: number | null; budget: number | null; moods?: string[]; max_distance?: number | null };
-};
-type DialogueEntry = { role: "user"; text: string } | { role: "robot"; text?: string; picks?: Activity[] };
-type Feedback = "helpful" | "not_for_me";
-type Receipt = {
-  answer: string;
-  citation: { id: string; url: string };
-  evidence?: { passage: string; notes: { trait: string; text: string }[] };
-};
-type Purchase = {
-  activity: Activity; issuedAt: Date; token: string;
-  status: "printing" | "ready" | "error" | "expired";
-  receipt?: Receipt; error?: string;
-};
 
 const wrapperColors = ["coral", "lavender", "sky", "terracotta"];
 const wrapperNames: Record<string, string> = {
@@ -124,19 +100,6 @@ function query(prefs: Preferences) {
     max_distance_miles: prefs.distance ?? null,
     rank_by_cosine: true,
   };
-}
-
-class RequestError extends Error {
-  constructor(message: string, readonly status: number) { super(message); }
-}
-
-async function request<T>(route: string, payload: object, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(route, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal,
-  });
-  const data = await response.json();
-  if (!response.ok) throw new RequestError(data.error || "The machine is unavailable. Try again.", response.status);
-  return data;
 }
 
 function dialoguePayload(prefs: Preferences, sessionId: string, context: string[] = []) {
