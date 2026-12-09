@@ -17,6 +17,9 @@ TIME = re.compile(
     r"|(\d{1,4})\s*(?:minutes?|mins?|m)\b)", re.I
 )
 FREE = re.compile(r"\b(?:free activities only|only free|something free|for free|free activit(?:y|ies)|no (?:spending|money to spend))\b", re.I)
+SETTING_REQUEST = re.compile(
+    r"\b(?:want|prefer|looking for|only|stay|keep)\b[^.!?]{0,100}?\b(indoors|outdoors)\b", re.I
+)
 ENERGY_CUES = {
     "low": r"low[- ]energy|tired|exhausted|worn out|drained|little energy",
     "moderate": r"moderate[- ]energy|some energy",
@@ -103,6 +106,12 @@ def grounded_choice(choice, cues, message):
 def retrieve_candidates(message, limit=8):
     needs = extract_needs(message)
     needs["budget"], needs["available_time"] = explicit_limits(message)
+    requested_setting = SETTING_REQUEST.search(message)
+    settings_mentioned = set(re.findall(r"\b(?:indoors|outdoors)\b", message.casefold()))
+    if requested_setting and len(settings_mentioned) == 1:
+        setting = requested_setting[1].casefold()
+        if not re.search(r"\b(?:not|avoid|never)\b", requested_setting[0], re.I):
+            needs["environment"] = setting.removesuffix("s")
     context = [
         f"{key.replace('_', ' ')}: {', '.join(value) if isinstance(value, list) else value}"
         for key, value in needs.items()

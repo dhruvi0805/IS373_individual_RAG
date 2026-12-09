@@ -33,6 +33,22 @@ class ActivityRankingTests(unittest.TestCase):
         )
         self.assertEqual((eligible, [pick["activity_id"] for pick in picks]), (3, ["ACT-07", "ACT-08"]))
 
+    def test_feedback_reranks_without_relaxing_limits(self):
+        candidates = [activity("ACT-01", .9, cost=5), activity("ACT-02", .7),
+                      activity("ACT-03", .68)]
+        picks, eligible = rank_candidates(
+            candidates, needs(budget=0), feedback={"ACT-01": "helpful", "ACT-02": "not_for_me"},
+        )
+        self.assertEqual((eligible, [pick["activity_id"] for pick in picks]), (2, ["ACT-03", "ACT-02"]))
+
+    def test_indoor_request_excludes_an_outdoor_candidate(self):
+        picks, eligible = rank_candidates(
+            [dict(activity("ACT-01", .95), environment="outdoor"),
+             dict(activity("ACT-02", .60), environment="indoor")],
+            dict(needs(), environment="indoor"),
+        )
+        self.assertEqual((eligible, [pick["activity_id"] for pick in picks]), (1, ["ACT-02"]))
+
     @patch("activity_ranking.model_request")
     def test_explanation_includes_requested_benefit(self, model):
         model.return_value = {"message": {"content": '{"ACT-03":["energy","social"]}'}}

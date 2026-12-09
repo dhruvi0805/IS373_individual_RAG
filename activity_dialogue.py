@@ -12,6 +12,17 @@ VAGUE_MESSAGES = {
     "idk", "surprise me",
 }
 
+def previous_feedback(session_id):
+    with closing(connect()) as db:
+        table = db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name = 'recommendation_feedback'"
+        ).fetchone()
+        if table is None:
+            return {}
+        return dict(db.execute(
+            "SELECT activity_id, feedback FROM recommendation_feedback WHERE session_id = ?", (session_id,)
+        ))
+
 
 def dialogue(message, session_id, preferences):
     normalized = " ".join(message.casefold().replace("’", "'").split()).strip(".,!?")
@@ -42,7 +53,8 @@ def dialogue(message, session_id, preferences):
             and (not exclusive_budget or budget is None or candidate["max_cost"] < budget)
         )
 
-    result = recommend(message, constraints=preferences, filter_candidates=matches_controls)
+    result = recommend(message, constraints=preferences, filter_candidates=matches_controls,
+                       feedback=previous_feedback(session_id))
     needs = result["requirements"]
     cards = [
         dict(catalog[pick["activity_id"]], explanation=pick["explanation"], energy_level=pick["energy_level"])

@@ -1,0 +1,402 @@
+{
+  "scenarios": [
+    {
+      "scenario": "little_win",
+      "message": "I need a little win today.",
+      "expected_ids": [
+        "ACT-01",
+        "ACT-32",
+        "ACT-41"
+      ],
+      "requirements": {
+        "mood": [],
+        "energy": null,
+        "social_preference": null,
+        "desired_benefits": [
+          "accomplishment"
+        ],
+        "goals": [],
+        "budget": null,
+        "available_time": null
+      },
+      "eligible_candidates": [
+        "ACT-27",
+        "ACT-22",
+        "ACT-33",
+        "ACT-31",
+        "ACT-32",
+        "ACT-01",
+        "ACT-17",
+        "ACT-28"
+      ],
+      "picks": [
+        {
+          "id": "ACT-32",
+          "similarity": 0.252124,
+          "rank": 0.7507079999999999,
+          "explanation": "Its listed benefits include accomplishment. It requires moderate energy."
+        },
+        {
+          "id": "ACT-01",
+          "similarity": 0.244411,
+          "rank": 0.7481369999999999,
+          "explanation": "Its listed benefits include accomplishment. It requires low energy."
+        }
+      ],
+      "eligible_count": 28,
+      "explanation_mode": "ollama",
+      "timings_ms": {
+        "extraction": 808.57,
+        "embedding": 15.31,
+        "retrieval_pipeline": 831.82,
+        "ranking": 0.44,
+        "explanation": 1032.49,
+        "total": 1864.78,
+        "vector_lookup_and_result_assembly": 7.94
+      },
+      "checks": {
+        "limits_extracted": true,
+        "limits_respected": true,
+        "explanations_grounded": true,
+        "expected_shortlist": true,
+        "expected_picks": true,
+        "pick_count": true
+      }
+    },
+    {
+      "scenario": "low_energy",
+      "message": "I am exhausted, have $10 and 30 minutes, and want to make something on my own.",
+      "expected_ids": [
+        "ACT-01",
+        "ACT-06",
+        "ACT-37"
+      ],
+      "requirements": {
+        "mood": [
+          "exhausted"
+        ],
+        "energy": "low",
+        "social_preference": "solo",
+        "desired_benefits": [
+          "accomplishment"
+        ],
+        "goals": [
+          "make a craft"
+        ],
+        "budget": 10.0,
+        "available_time": 30
+      },
+      "eligible_candidates": [
+        "ACT-33",
+        "ACT-05",
+        "ACT-37",
+        "ACT-27",
+        "ACT-01",
+        "ACT-23",
+        "ACT-02",
+        "ACT-19"
+      ],
+      "picks": [
+        {
+          "id": "ACT-01",
+          "similarity": 0.379385,
+          "rank": 0.7842103333333333,
+          "explanation": "Its listed benefits include self-expression. Its listed benefits include accomplishment."
+        },
+        {
+          "id": "ACT-37",
+          "similarity": 0.435155,
+          "rank": 0.7286976666666666,
+          "explanation": "Its listed benefits include hands-on engagement. Its listed benefits include learning."
+        }
+      ],
+      "eligible_count": 19,
+      "explanation_mode": "ollama",
+      "timings_ms": {
+        "extraction": 1149.46,
+        "embedding": 31.65,
+        "retrieval_pipeline": 1190.68,
+        "ranking": 0.42,
+        "explanation": 1494.27,
+        "total": 2685.4,
+        "vector_lookup_and_result_assembly": 9.57
+      },
+      "checks": {
+        "limits_extracted": true,
+        "limits_respected": true,
+        "explanations_grounded": true,
+        "expected_shortlist": true,
+        "expected_picks": true,
+        "pick_count": true
+      }
+    },
+    {
+      "scenario": "active_group",
+      "message": "I have high energy and 90 minutes. I want active games with friends.",
+      "expected_ids": [
+        "ACT-13",
+        "ACT-31",
+        "ACT-48"
+      ],
+      "requirements": {
+        "mood": [
+          "high energy"
+        ],
+        "energy": "high",
+        "social_preference": "group",
+        "desired_benefits": [
+          "social interaction"
+        ],
+        "goals": [
+          "active games with friends"
+        ],
+        "budget": null,
+        "available_time": 90
+      },
+      "eligible_candidates": [
+        "ACT-13",
+        "ACT-31",
+        "ACT-27",
+        "ACT-22",
+        "ACT-17",
+        "ACT-28",
+        "ACT-21",
+        "ACT-46"
+      ],
+      "picks": [
+        {
+          "id": "ACT-31",
+          "similarity": 0.465607,
+          "rank": 0.6120102888888889,
+          "explanation": "It requires high energy. It is a group activity."
+        },
+        {
+          "id": "ACT-13",
+          "similarity": 0.520265,
+          "rank": 0.5398863333333335,
+          "explanation": "It requires moderate energy. It is a group activity."
+        }
+      ],
+      "eligible_count": 27,
+      "explanation_mode": "ollama",
+      "timings_ms": {
+        "extraction": 1299.19,
+        "embedding": 754.81,
+        "retrieval_pipeline": 2058.53,
+        "ranking": 0.47,
+        "explanation": 969.81,
+        "total": 3028.85,
+        "vector_lookup_and_result_assembly": 4.53
+      },
+      "checks": {
+        "limits_extracted": true,
+        "limits_respected": true,
+        "explanations_grounded": true,
+        "expected_shortlist": true,
+        "expected_picks": true,
+        "pick_count": true
+      }
+    },
+    {
+      "scenario": "free_reset",
+      "message": "I am overwhelmed and want something free and relaxing. I have 15 minutes.",
+      "expected_ids": [
+        "ACT-05",
+        "ACT-09",
+        "ACT-14",
+        "ACT-21"
+      ],
+      "requirements": {
+        "mood": [
+          "overwhelmed"
+        ],
+        "energy": null,
+        "social_preference": null,
+        "desired_benefits": [
+          "relaxation"
+        ],
+        "goals": [
+          "free time",
+          "relaxation"
+        ],
+        "budget": 0.0,
+        "available_time": 15
+      },
+      "eligible_candidates": [
+        "ACT-21",
+        "ACT-09",
+        "ACT-17",
+        "ACT-19",
+        "ACT-20",
+        "ACT-14",
+        "ACT-22",
+        "ACT-13"
+      ],
+      "picks": [
+        {
+          "id": "ACT-09",
+          "similarity": 0.406783,
+          "rank": 0.5912790833333332,
+          "explanation": "Its listed benefits include gentle movement. Its listed benefits include short reset."
+        },
+        {
+          "id": "ACT-21",
+          "similarity": 0.466415,
+          "rank": 0.5853537499999999,
+          "explanation": "Its listed benefits include quiet engagement. Its listed benefits include musical discovery."
+        }
+      ],
+      "eligible_count": 11,
+      "explanation_mode": "ollama",
+      "timings_ms": {
+        "extraction": 1074.81,
+        "embedding": 74.82,
+        "retrieval_pipeline": 1154.15,
+        "ranking": 0.54,
+        "explanation": 1411.71,
+        "total": 2566.43,
+        "vector_lookup_and_result_assembly": 4.52
+      },
+      "checks": {
+        "limits_extracted": true,
+        "limits_respected": true,
+        "explanations_grounded": true,
+        "expected_shortlist": true,
+        "expected_picks": true,
+        "pick_count": true
+      }
+    },
+    {
+      "scenario": "indoor_challenge",
+      "message": "I am restless and want a challenge indoors with 30 minutes.",
+      "expected_ids": [
+        "ACT-20",
+        "ACT-22",
+        "ACT-27"
+      ],
+      "requirements": {
+        "mood": [
+          "restless"
+        ],
+        "energy": null,
+        "social_preference": null,
+        "desired_benefits": [
+          "challenge",
+          "challenge"
+        ],
+        "goals": [
+          "enjoy a quiet time"
+        ],
+        "budget": null,
+        "available_time": 30,
+        "environment": "indoor"
+      },
+      "eligible_candidates": [
+        "ACT-20",
+        "ACT-27",
+        "ACT-17",
+        "ACT-28",
+        "ACT-14",
+        "ACT-21",
+        "ACT-13",
+        "ACT-22"
+      ],
+      "picks": [
+        {
+          "id": "ACT-20",
+          "similarity": 0.57365,
+          "rank": 0.6902874999999998,
+          "explanation": "Its listed benefits include playful challenge. Its listed benefits include movement."
+        },
+        {
+          "id": "ACT-13",
+          "similarity": 0.41255,
+          "rank": 0.5562624999999999,
+          "explanation": "Its listed benefits include playful challenge. Its listed benefits include connection."
+        }
+      ],
+      "eligible_count": 17,
+      "explanation_mode": "ollama",
+      "timings_ms": {
+        "extraction": 1073.68,
+        "embedding": 161.69,
+        "retrieval_pipeline": 1239.57,
+        "ranking": 0.45,
+        "explanation": 5065.47,
+        "total": 6305.51,
+        "vector_lookup_and_result_assembly": 4.2
+      },
+      "checks": {
+        "limits_extracted": true,
+        "limits_respected": true,
+        "explanations_grounded": true,
+        "expected_shortlist": true,
+        "expected_picks": true,
+        "pick_count": true,
+        "indoor_setting_respected": true
+      }
+    },
+    {
+      "scenario": "no_match",
+      "message": "I want something free and only have 4 minutes.",
+      "expected_ids": [],
+      "requirements": {
+        "mood": [],
+        "energy": null,
+        "social_preference": null,
+        "desired_benefits": [
+          "freedom"
+        ],
+        "goals": [],
+        "budget": 0.0,
+        "available_time": 4
+      },
+      "eligible_candidates": [],
+      "picks": [],
+      "eligible_count": 0,
+      "explanation_mode": "none",
+      "timings_ms": {
+        "extraction": 719.5,
+        "embedding": 80.8,
+        "retrieval_pipeline": 803.98,
+        "ranking": 0.02,
+        "explanation": null,
+        "total": 804.02,
+        "vector_lookup_and_result_assembly": 3.68
+      },
+      "checks": {
+        "limits_extracted": true,
+        "limits_respected": true,
+        "explanations_grounded": true,
+        "expected_shortlist": true,
+        "expected_picks": true,
+        "pick_count": true
+      }
+    }
+  ],
+  "dialogue": {
+    "before": [
+      "ACT-32",
+      "ACT-01"
+    ],
+    "after": [
+      "ACT-01",
+      "ACT-32"
+    ],
+    "new_session": [
+      "ACT-32",
+      "ACT-01"
+    ],
+    "edited_picks": [
+      "ACT-06",
+      "ACT-22"
+    ],
+    "checks": {
+      "useful_follow_up": true,
+      "feedback_changes_order": true,
+      "feedback_stays_in_session": true,
+      "edited_constraints": true,
+      "signed_receipt": true
+    }
+  }
+}

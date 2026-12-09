@@ -10,6 +10,7 @@ WEIGHTS = {
     "social": .10, "duration": .05,
 }
 ENERGY = {"low": 0, "moderate": 1, "high": 2}
+FEEDBACK_ADJUSTMENT = {"helpful": .06, "not_for_me": -.12}
 MOOD_ALIASES = {
     "exhausted": ("relaxed",), "tired": ("relaxed",), "worn out": ("relaxed",),
     "restless": ("active", "adventurous"), "overwhelmed": ("relaxed", "focused"),
@@ -28,8 +29,10 @@ def overlap(requested, available):
 
 def meets_limits(candidate, needs):
     budget, time = needs["budget"], needs["available_time"]
+    environment = needs.get("environment")
     return ((budget is None or candidate["max_cost"] <= budget)
-            and (time is None or candidate["duration_max"] <= time))
+            and (time is None or candidate["duration_max"] <= time)
+            and (environment is None or candidate["environment"] in (environment, "either")))
 
 
 def score(candidate, needs):
@@ -51,9 +54,14 @@ def score(candidate, needs):
     return weighted / sum(WEIGHTS[name] for name in active)
 
 
-def rank_candidates(candidates, needs, shortlist=8):
+def rank_candidates(candidates, needs, shortlist=8, feedback=None):
     eligible = [candidate for candidate in candidates if meets_limits(candidate, needs)]
-    ranked = [dict(candidate, ranking_score=score(candidate, needs)) for candidate in eligible[:shortlist]]
+    feedback = feedback or {}
+    ranked = [
+        dict(candidate, ranking_score=score(candidate, needs) +
+             FEEDBACK_ADJUSTMENT.get(feedback.get(candidate["activity_id"]), 0))
+        for candidate in eligible[:shortlist]
+    ]
     ranked.sort(key=lambda item: (-item["ranking_score"], -item["similarity"], item["activity_id"]))
     return ranked[:2], len(eligible)
 
@@ -139,7 +147,7 @@ def explain(selected, needs):
     return recommendations, mode
 
 
-def recommend(message, *, constraints=None, filter_candidates=None):
+def recommend(message, *, constraints=None, filter_candidates=None, feedback=None):
     retrieval = retrieve_candidates(message, limit=None)
     needs = retrieval["requirements"]
     if constraints:
@@ -147,7 +155,7 @@ def recommend(message, *, constraints=None, filter_candidates=None):
     candidates = retrieval["candidates"]
     if filter_candidates is not None:
         candidates = [candidate for candidate in candidates if filter_candidates(candidate)]
-    selected, eligible_count = rank_candidates(candidates, needs)
+    selected, eligible_count = rank_candidates(candidates, needs, feedback=feedback)
     recommendations, mode = explain(selected, needs)
     reason = {
         0: "No eligible activities were found in the activity index.",
