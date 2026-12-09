@@ -325,32 +325,45 @@ def browse(question, minutes, budget, max_distance, mood=None, rank_by_cosine=Fa
                          min_minutes=min_minutes, min_budget=min_budget, budget_exclusive=budget_exclusive)
         if surprise:
             trace["retrieved"] = surprise_picks(trace["retrieved"])
+    token = sign_selection(question, snapshot[0], trace["retrieved"], minutes, budget, max_distance)
+    return {**trace, "browse_token": token}
+
+
+def sign_selection(question, receipt, cards, minutes=None, budget=None, max_distance=None, session_id=None):
     selection = {
         "question": question, "minutes": minutes, "budget": budget,
         "max_distance": max_distance,
-        "revision": snapshot[0]["imported_at_utc"],
-        "ids": [card["id"] for card in trace["retrieved"]],
+        "revision": receipt["imported_at_utc"],
+        "ids": [card["id"] for card in cards],
+        "session_id": session_id,
         "matches": {
             card["id"]: list(dict.fromkeys(
                 key for key in card.get("matched_keywords", []) + card.get("matched_signals", [])
                 + card.get("matched_presets", []) if key in card["receipt_context"]
             ))
-            for card in trace["retrieved"] if card.get("receipt_context")
+            for card in cards if card.get("receipt_context")
         },
         "expires": time.time() + BROWSE_TTL,
     }
     payload = base64.urlsafe_b64encode(json.dumps(selection).encode())
     signature = hmac.digest(BROWSE_KEY, payload, "sha256").hex()
-    return {**trace, "browse_token": payload.decode() + "." + signature}
+    return payload.decode() + "." + signature
 
 
-def vend_selection(token, activity_id):
+def read_selection(token, activity_id):
     payload, separator, signature = token.partition(".")
     expected = hmac.digest(BROWSE_KEY, payload.encode(), "sha256").hex()
     if not separator or not hmac.compare_digest(signature.encode(), expected.encode()):
         return None
     selection = json.loads(base64.urlsafe_b64decode(payload))
     if selection["expires"] <= time.time() or activity_id not in selection["ids"]:
+        return None
+    return selection
+
+
+def vend_selection(token, activity_id):
+    selection = read_selection(token, activity_id)
+    if selection is None:
         return None
     with closing(connect()) as db:
         db.execute("BEGIN")

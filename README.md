@@ -56,6 +56,8 @@ Compose imports the same prototype dataset at startup. The [seed](corpus/activit
 
 Open the [recommendation preview](http://127.0.0.1:8000/retrieval-preview) to test Sprint 4. **Get recommendations** calls `POST /recommend` and returns up to two ranked activities with catalog-linked explanations. **Inspect vector matches** calls `POST /retrieve` and defaults to eight candidates ordered by cosine similarity. For a Compose stack started with a custom port, open `/retrieval-preview` on that port. The vending machine remains at `/`.
 
+For Sprint 5, use the vending machine at `/`. Sending a typed reply stocks up to two ranked picks. Open a package to see its match explanation, energy requirement, and feedback buttons. SQLite keeps the latest feedback for each session and activity. The machine’s **Skip to quick picks**, **Surprise me**, and dispensing flows are also available.
+
 Open the [original Dopamenu demo](http://127.0.0.1:8000/demo) and submit the prefilled question. The page links to the original source, current import record, stored chunks, and saved local check. In a second terminal, run `python check.py` to regenerate the recorded artifacts using the same HTTP routes as the app. Planned evaluation cases are listed in the research notes below.
 
 ## Deploy to an HTTPS host

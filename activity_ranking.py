@@ -139,10 +139,15 @@ def explain(selected, needs):
     return recommendations, mode
 
 
-def recommend(message):
+def recommend(message, *, constraints=None, filter_candidates=None):
     retrieval = retrieve_candidates(message, limit=None)
     needs = retrieval["requirements"]
-    selected, eligible_count = rank_candidates(retrieval["candidates"], needs)
+    if constraints:
+        needs.update(constraints)
+    candidates = retrieval["candidates"]
+    if filter_candidates is not None:
+        candidates = [candidate for candidate in candidates if filter_candidates(candidate)]
+    selected, eligible_count = rank_candidates(candidates, needs)
     recommendations, mode = explain(selected, needs)
     reason = {
         0: "No eligible activities were found in the activity index.",

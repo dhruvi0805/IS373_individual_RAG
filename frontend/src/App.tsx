@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { readLimits } from "./dialogue";
+import robotImage from "./robot.png";
 
 const moodOptions = [
   ["Creative", "brush"], ["Playful", "smile"], ["Relaxed", "leaf"], ["Active", "bolt"],
@@ -42,11 +43,14 @@ type Card = {
   venue_name?: string; address?: string; source_url?: string; distance_miles?: number;
   traits?: string[]; moods?: string[];
   matched_keywords?: string[]; matched_presets?: string[]; matched_signals?: string[];
+  explanation?: string; energy_level?: string;
 };
-type Activity = { id: string; name: string; wrapperName: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number; matches: string[] };
+type Activity = { id: string; name: string; wrapperName: string; description: string; time: number; price: number; icon: string; style: string; venue?: string; address?: string; sourceUrl?: string; miles?: number; matches: string[]; explanation?: string; energy?: string };
 type BrowseResult = {
   retrieved: Card[]; browse_token: string; preference_notices?: string[]; empty_message?: string | null;
+  requirements?: { available_time: number | null; budget: number | null };
 };
+type Feedback = "helpful" | "not_for_me";
 type Receipt = {
   answer: string;
   citation: { id: string; url: string };
@@ -98,6 +102,7 @@ function toActivity(card: Card): Activity {
   return {
     id: card.id, name: card.title, wrapperName: wrapperNames[card.title] ?? card.title,
     description: card.passage, time: card.minutes,
+    explanation: card.explanation, energy: card.energy_level,
     price: card.cost, venue: card.venue_name, address: card.address,
     sourceUrl: card.source_url, miles: card.distance_miles,
     matches: [...new Set([...(card.matched_presets ?? []), ...(card.matched_signals ?? []),
@@ -191,6 +196,12 @@ function priceLabel(price: number) {
 
 const receiptPrice = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const receiptDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+function Robot({ state = "ready" }: { state?: "ready" | "thinking" }) {
+  return <span className="dialogue-robot" data-state={state} aria-hidden="true">
+    <img src={robotImage} alt="" draggable={false} />
+  </span>;
+}
 
 function Package({ activity }: { activity: Activity }) {
   return <span className={`package ${activity.style}`} data-icon={activity.icon} aria-hidden="true">
@@ -287,6 +298,11 @@ function BudgetControl({ preferences, onChange, onRelease, direct = false }: {
 export default function App() {
   const [stage, setStage] = useState<Stage>("dialogue");
   const [reply, setReply] = useState("");
+  const [followUp, setFollowUp] = useState("");
+  const [rankedSession, setRankedSession] = useState(false);
+  const [sessionId, setSessionId] = useState(() => crypto.randomUUID());
+  const [votes, setVotes] = useState<Record<string, Feedback>>({});
+  const [feedbackStatus, setFeedbackStatus] = useState<{ key: string; state: "saving" | "saved" | "error"; message?: string } | null>(null);
   const sendButton = useRef<HTMLButtonElement>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Preferences>(initial);
@@ -298,8 +314,8 @@ export default function App() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [seen, setSeen] = useState<Record<string, Activity>>({});
   const [error, setError] = useState("");
-  const [processing, setProcessing] = useState({ choice: "", continuousPan: false });
-  const [failedSearch, setFailedSearch] = useState<{ preferences: Preferences; surprise: boolean; choice: string; continuousPan: boolean } | null>(null);
+  const [processing, setProcessing] = useState({ choice: "", continuousPan: false, useDialogue: false });
+  const [failedSearch, setFailedSearch] = useState<{ preferences: Preferences; surprise: boolean; choice: string; continuousPan: boolean; useDialogue: boolean } | null>(null);
   const [wizardFading, setWizardFading] = useState(false);
   const wizardTimer = useRef<number | undefined>(undefined);
   const searchInProgress = useRef(false);
@@ -359,6 +375,11 @@ export default function App() {
     focusDestination.current = true;
     setDraft(initial);
     setReply("");
+    setFollowUp("");
+    setRankedSession(false);
+    setSessionId(crypto.randomUUID());
+    setVotes({});
+    setFeedbackStatus(null);
     setError("");
     goToStep(0);
     setPurchase(null);
@@ -376,29 +397,54 @@ export default function App() {
     setStage("edit");
   };
 
-  const activate = async (submitted = draft, surprise = false, choice = "", continuousPan = false) => {
+  const activate = async (submitted = draft, surprise = false, choice = "", continuousPan = false, useDialogue = false) => {
     if (searchInProgress.current) return;
     searchInProgress.current = true;
     const returnStage = stage === "edit" || stage === "dialogue" ? stage : "wizard";
     setError("");
     setFailedSearch(null);
-    setProcessing({ choice, continuousPan });
+    setProcessing({ choice, continuousPan, useDialogue });
     setStage("loading");
     try {
-      const response = request<BrowseResult>("/browse", { ...query(submitted), surprise });
+      const message = submitted.moodNote.trim() || submitted.moods.join(", ") || "Suggest an activity.";
+      const response = useDialogue
+        ? request<BrowseResult | { follow_up: string }>("/dialogue", {
+          message, session_id: sessionId,
+          preferences: {
+            ...(submitted.moods.length > 0 && { moods: submitted.moods }),
+            available_time: submitted.time, budget: submitted.budget, max_distance: submitted.distance,
+            min_time: submitted.timePreset?.min, min_budget: submitted.budgetPreset?.min,
+            exclusive_budget: submitted.budgetPreset?.exclusive,
+          },
+        })
+        : request<BrowseResult>("/browse", { ...query(submitted), surprise });
       const minimumPan = continuousPan || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
       const [result] = await Promise.all([
         response,
         minimumPan ? new Promise<void>(resolve => window.setTimeout(resolve, minimumPan)) : undefined,
       ]);
+      if ("follow_up" in result) {
+        setFollowUp(result.follow_up);
+        setReply("");
+        focusDestination.current = true;
+        setStage("dialogue");
+        return;
+      }
       const picks = result.retrieved.map(toActivity);
       setActivities(picks);
       if (surprise) setSort("Best match");
       setNotices(result.preference_notices ?? []);
       setEmptyMessage(result.empty_message ?? "No matching snacks.");
       setBrowseToken(result.browse_token);
+      setRankedSession(useDialogue);
       setSeen(current => ({ ...current, ...Object.fromEntries(picks.map(pick => [pick.id, pick])) }));
-      setPreferences(submitted);
+      const applied = result.requirements
+        ? { ...submitted, time: result.requirements.available_time, budget: result.requirements.budget }
+        : submitted;
+      setPreferences(applied);
+      setDraft(applied);
+      setReply("");
+      setFollowUp("");
       setPurchase(null);
       setHovered(null);
       focusDestination.current = true;
@@ -406,32 +452,31 @@ export default function App() {
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Unable to stock the machine.");
       focusDestination.current = true;
-      setFailedSearch({ preferences: submitted, surprise, choice, continuousPan });
+      setFailedSearch({ preferences: submitted, surprise, choice, continuousPan, useDialogue });
       setStage(returnStage);
     } finally {
       searchInProgress.current = false;
     }
   };
 
-  const awaitingDetails = Boolean(draft.moodNote.trim());
-  const needsTime = draft.time === undefined;
-  const needsBudget = draft.budget === undefined;
-  const dialogueQuestion = !awaitingDetails ? "Hey, how are you feeling today?"
-    : needsTime ? "How much time do you have?"
-    : needsBudget ? "What’s your budget?" : "Ready to find your picks?";
-  const onBudgetScreen = awaitingDetails && !needsTime;
-
-  const updateDialogue = (updated: Preferences) => {
-    focusDestination.current = true;
-    setError("");
-    setDraft(updated);
-    setReply("");
-    if (updated.time !== undefined && updated.budget !== undefined) void activate(updated);
-  };
-
   const submitReply = () => {
     const text = reply.trim();
-    if (text) updateDialogue({ ...draft, ...readLimits(text), moodNote: text });
+    if (text) void activate({ ...initial, moodNote: text, distance: readLimits(text).distance }, false, "", false, true);
+  };
+
+  const submitFeedback = async (activityId: string, feedback: Feedback) => {
+    const key = `${sessionId}:${activityId}`;
+    setFeedbackStatus({ key, state: "saving" });
+    try {
+      await request<{ saved: boolean }>("/recommendation-feedback", {
+        session_id: sessionId, activity_id: activityId, browse_token: browseToken, feedback,
+      });
+      setVotes(current => ({ ...current, [key]: feedback }));
+      setFeedbackStatus(current => current?.key === key ? { key, state: "saved" } : current);
+    } catch (failure) {
+      const message = failure instanceof Error ? failure.message : "Couldn't save feedback.";
+      setFeedbackStatus(current => current?.key === key ? { key, state: "error", message } : current);
+    }
   };
 
   const skipToQuickPicks = () => {
@@ -512,12 +557,6 @@ export default function App() {
     wizardTimer.current = window.setTimeout(() => goToStep(step + 1), 350);
   };
 
-  const selectBudget = (budget: number | null, budgetPreset?: BudgetPreset) => {
-    const updated = { ...draft, budget, budgetPreset };
-    const choice = budgetPreset?.label ?? (budget === null ? "Any budget" : `$${budget}`);
-    void activate(updated, false, choice, true);
-  };
-
   function preferenceControl(index: number) {
     const wizard = stage === "wizard";
     const distanceIndex = distanceLimits.indexOf(draft.distance ?? null);
@@ -587,6 +626,9 @@ export default function App() {
   }
 
   const receiptBackdrop = (stage === "dispensing" && packLanded) || showReceipt;
+  const feedbackKey = detail ? `${sessionId}:${detail.id}` : "";
+  const currentFeedback = feedbackStatus?.key === feedbackKey ? feedbackStatus : null;
+  const canGiveFeedback = detail?.explanation && rankedSession && activities.some(item => item.id === detail.id);
 
   return <main className={`app${receiptBackdrop ? " has-receipt-backdrop" : ""}`}>
     <section className="station" aria-label="Dopamenu activity vending machine">
@@ -636,19 +678,15 @@ export default function App() {
                 {error && <div className="machine-error" role="alert">
                   <p>{error}</p>
                   {failedSearch && <button className="text-button" onClick={() =>
-                    void activate(failedSearch.preferences, failedSearch.surprise, failedSearch.choice, failedSearch.continuousPan)}>Try again</button>}
+                    void activate(failedSearch.preferences, failedSearch.surprise, failedSearch.choice, failedSearch.continuousPan, failedSearch.useDialogue)}>Try again</button>}
                 </div>}
                 {stage === "dialogue" ? <>
                   <div className="wizard-content mood-step dialogue-content">
-                    <div className="question">
-                      <h2 ref={screenTitle} tabIndex={-1}>{dialogueQuestion}</h2>
+                    <div className="question robot-greeting">
+                      <Robot />
+                      <h2 ref={screenTitle} tabIndex={-1}>{followUp || "Hey, how are you feeling today?"}</h2>
                     </div>
-                    {awaitingDetails ? <>
-                      {needsTime ? <TimeOptions preferences={draft}
-                        onSelect={timePreset => updateDialogue({ ...draft, time: timePreset.max, timePreset })} />
-                        : <BudgetControl preferences={draft} direct onChange={selectBudget} onRelease={selectBudget} />}
-                      {needsTime && <button className="primary-button dialogue-surprise" onClick={() => void activate(draft, true)}>Surprise me</button>}
-                    </> : <><form className="dialogue-composer" onSubmit={event => { event.preventDefault(); submitReply(); }}>
+                    <form className="dialogue-composer" onSubmit={event => { event.preventDefault(); submitReply(); }}>
                       <div className="mood-note">
                         <textarea aria-label="Your reply" rows={2} maxLength={500} value={reply} onChange={event => setReply(event.target.value)}
                           onKeyDown={event => {
@@ -670,13 +708,12 @@ export default function App() {
                       </button>
                     </form>
                     <button className="primary-button dialogue-surprise" onClick={() => void activate(initial, true)}>Surprise me</button>
-                    </>}
                   </div>
-                  {!onBudgetScreen && <div className="screen-actions dialogue-footer">
+                  <div className="screen-actions dialogue-footer">
                     <button className="secondary-button dialogue-skip" onClick={skipToQuickPicks}>
                       Skip to quick picks <Icon name="arrow" />
                     </button>
-                  </div>}
+                  </div>
                 </> : stage === "wizard" ? <>
                   <div className={`wizard-content${step === 0 ? " mood-step" : ""}${wizardFading ? " wizard-fading" : ""}`} key={step} inert={wizardFading}>
                     <div className="progress" aria-label={`Step ${step + 1} of ${steps.length}`}>
@@ -708,18 +745,20 @@ export default function App() {
                   </div>
                   <div className="screen-actions">
                     <button className="text-button" onClick={() => { focusDestination.current = true; setStage("browse"); }}><Icon name="back" /> Cancel</button>
-                    <button className="primary-button" onClick={() => void activate(draft, false, "", true)}>Find my fun <Icon name="arrow" /></button>
+                    <button className="primary-button" onClick={() => void activate(draft, false, "", true, rankedSession)}>Find my fun <Icon name="arrow" /></button>
                   </div>
                 </>}
               </div> : <button className="touchscreen mini-screen" disabled={busy} ref={touchButton} onClick={edit} aria-label="Edit preferences on the touchscreen">
                 <span className="mini-os micro"><i /> DOPAMENU OS</span>
                 <span className="mini-content">
-                  <span className="mini-icon"><Icon name={stage === "loading" ? "machine" : inspected?.icon ?? "sliders"} /></span>
-                  <small className="micro" role="status">{stage === "dispensing" ? "PRINTING RECEIPT…" : stage === "loading" ? "PROCESSING" : inspected ? "ON THE SHELF" : "YOUR PICKS"}</small>
+                  {stage === "loading" ? (
+                    processing.useDialogue ? <Robot state="thinking" /> : <span className="mini-icon"><Icon name="machine" /></span>
+                  ) : rankedSession ? <Robot /> : <span className="mini-icon"><Icon name={inspected?.icon ?? "sliders"} /></span>}
+                  <small className="micro" role="status">{stage === "dispensing" ? "PRINTING RECEIPT…" : stage === "loading" ? (processing.useDialogue ? "FINDING YOUR MATCHES" : "PROCESSING") : inspected ? "ON THE SHELF" : "YOUR PICKS"}</small>
                   <strong>{stage === "loading" ? "Processing order" : inspected?.name ?? "No exact matches."}</strong>
                   {stocked && notices.length > 0 && <span className="mini-location">{notices.join(" ")}</span>}
-                  <span className="mini-description">{stage === "loading" ? (processing.choice || "Getting your picks ready…") : inspected?.description ?? "Try widening your filters."}</span>
-                  {stocked && inspected && <span className="mini-stats">{formatTime(inspected.time)} · {priceLabel(inspected.price)}</span>}
+                  <span className="mini-description">{stage === "loading" ? (processing.choice || "Getting your picks ready…") : inspected?.explanation ?? inspected?.description ?? "Try widening your filters."}</span>
+                  {stocked && inspected && <span className="mini-stats">{formatTime(inspected.time)} · {priceLabel(inspected.price)}{inspected.energy && ` · ${inspected.energy} energy`}</span>}
 
                 </span>
                 <span className="mini-cta"><Icon name="expand" /> Edit preferences <Icon name="arrow" /></span>
@@ -751,6 +790,10 @@ export default function App() {
         <span className="micro">FROM THE SHELF / {detail.id}</span>
         <h2>{detail.name}</h2><p>{detail.description}</p>
         <ActivityStats activity={detail} />
+        {detail.explanation && <div className="robot-explanation"><Robot />
+          <p className="match-note"><strong>Why this fits</strong> · {detail.explanation}</p>
+        </div>}
+        {detail.energy && <p>Energy required: {detail.energy}</p>}
         {detail.matches.length > 0 && <p className="match-note">Matches {detail.matches.slice(0, 5).join(", ")}</p>}
         {detail.address && <p className="location"><Icon name="pin" /> {detail.address}</p>}
         {detail.sourceUrl && <p><a className="underline" href={detail.sourceUrl} target="_blank" rel="noreferrer">Visit venue website</a></p>}
@@ -759,6 +802,13 @@ export default function App() {
           <button className="secondary-button" onClick={() => toggleSaved(detail.id)} aria-pressed={saved.includes(detail.id)}><Icon name="bookmark" /> {saved.includes(detail.id) ? "Saved" : "Save"}</button>
           <button className="primary-button" onClick={() => dispense(detail)}>Dispense my pick <Icon name="down" /></button>
         </div>
+        {canGiveFeedback && <fieldset className="recommendation-feedback" disabled={currentFeedback?.state === "saving"}>
+          <legend>Is this a good fit?</legend>
+          <button className="text-button" aria-pressed={votes[feedbackKey] === "helpful"} onClick={() => void submitFeedback(detail.id, "helpful")}>Yes, helpful</button>
+          <button className="text-button" aria-pressed={votes[feedbackKey] === "not_for_me"} onClick={() => void submitFeedback(detail.id, "not_for_me")}>Not for me</button>
+          {currentFeedback?.state === "saved" && <p role="status">Feedback saved.</p>}
+          {currentFeedback?.state === "error" && <p role="alert">{currentFeedback.message}</p>}
+        </fieldset>}
       </div>
     </Dialog>}
 

@@ -4,12 +4,15 @@ import json
 import math
 import sqlite3
 from contextlib import asynccontextmanager, closing
+from typing import Literal
+from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from activity_dialogue import dialogue, save_feedback
 from activity_ranking import recommend
 from activity_retrieval import retrieve_candidates
 
@@ -73,6 +76,50 @@ class ActivityMessage(BaseModel):
 
 class RetrievalRequest(ActivityMessage):
     limit: int = Field(default=8, ge=5, le=10)
+
+
+class DialoguePreferences(BaseModel):
+    moods: list[str] = Field(default_factory=list, max_length=8)
+    available_time: int | None = Field(default=None, ge=0)
+    budget: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    max_distance: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    min_time: int | None = Field(default=None, ge=0)
+    min_budget: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    exclusive_budget: bool = False
+
+
+class DialogueRequest(ActivityMessage):
+    session_id: UUID
+    preferences: DialoguePreferences = Field(default_factory=DialoguePreferences)
+
+
+class FeedbackRequest(BaseModel):
+    session_id: UUID
+    activity_id: str = Field(pattern=r"^ACT-\d+$", max_length=32)
+    browse_token: str = Field(min_length=1, max_length=4096)
+    feedback: Literal["helpful", "not_for_me"]
+
+
+@api.post("/dialogue")
+def dialogue_result(request: DialogueRequest):
+    message = request.message.strip()
+    if not message:
+        return error(400, "Enter a message.")
+    try:
+        return dialogue(message, str(request.session_id), request.preferences.model_dump(exclude_unset=True))
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+        return error(503, "The machine couldn't find your picks. Try again.")
+
+
+@api.post("/recommendation-feedback")
+def feedback_result(request: FeedbackRequest):
+    try:
+        saved = save_feedback(request.browse_token, str(request.session_id), request.activity_id, request.feedback)
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+        return error(503, "Couldn't save feedback. Try again.")
+    if not saved:
+        return error(409, "These picks have expired. Refresh your recommendations to leave feedback.")
+    return {"saved": True}
 
 
 @api.post("/retrieve", tags=["Vector retrieval"], operation_id="retrieve_activities")

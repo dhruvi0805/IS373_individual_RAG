@@ -322,6 +322,20 @@
 .location svg { font-size: 16px; }
 .detail-copy .match-note { color: var(--green); font-size: 11px; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.recommendation-feedback { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 7px; }
+.recommendation-feedback legend { color: var(--green); font-size: 12px; font-weight: 700; }
+.recommendation-feedback [aria-pressed="true"] { text-decoration: underline; }
+.recommendation-feedback p { flex-basis: 100%; }
+.dialogue-robot { --robot-size: 2.6rem; position: relative; display: inline-grid; place-items: center; width: var(--robot-size); aspect-ratio: 1; flex: 0 0 auto; }
+.dialogue-robot img { width: 100%; height: 100%; object-fit: contain; animation: robot-hover 3.5s ease-in-out infinite; }
+.dialogue-robot[data-state="thinking"] img { animation-duration: 1.4s; }
+.robot-greeting { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.robot-greeting .dialogue-robot { --robot-size: clamp(28px, 9cqw, 72px); }
+.mini-content .dialogue-robot { --robot-size: clamp(20px, 6cqw, 42px); }
+.robot-explanation { display: flex; gap: .45rem; align-items: center; margin-top: 7px; }
+.robot-explanation p { margin-top: 0; }
+@keyframes robot-hover { 50% { transform: translateY(-7%); } }
+@media (prefers-reduced-motion: reduce) { .dialogue-robot img { animation: none; } }
 .secondary-button { color: #3a523d; background: #fbfcfa; border-color: #bac9b8; box-shadow: none; gap: 6px; }
 .secondary-button:hover, .secondary-button[aria-pressed="true"] { background: #e3ede0; }
 .list-dialog { max-width: 440px; }
