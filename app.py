@@ -4,7 +4,6 @@ import hmac
 import hashlib
 import json
 import math
-import mimetypes
 import os
 import re
 import random
@@ -12,9 +11,7 @@ import sqlite3
 import time
 from contextlib import closing
 from datetime import datetime, timezone
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
 from mood_search import analyze, eligible_for_mood, preference_notices, profile
@@ -46,9 +43,21 @@ def embed(texts, model):
     return model_request("/api/embed", {"model": model, "input": texts})["embeddings"]
 
 
-def connect():
+def connect(*, vector=False):
+    if vector:
+        import sqlite_vec
+
+        DATABASE.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DATABASE)
     db.row_factory = sqlite3.Row
+    if vector:
+        try:
+            db.enable_load_extension(True)
+            sqlite_vec.load(db)
+            db.enable_load_extension(False)
+        except Exception:
+            db.close()
+            raise
     return db
 
 
@@ -114,6 +123,19 @@ def stored():
         rows = [(json.loads(row["chunk"]), json.loads(row["vector"]))
                 for row in db.execute("SELECT chunk, vector FROM chunks ORDER BY id")]
     return receipt, rows
+
+
+def import_catalog_if_needed():
+    try:
+        receipt, rows = stored()
+        catalog_hash = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
+        if (receipt["source_sha256"] == catalog_hash
+                and receipt["embedding_model"] == EMBED_MODEL
+                and len(rows) == receipt["stored_chunks"]):
+            return receipt
+    except (sqlite3.Error, ValueError, KeyError):
+        pass
+    return import_catalog()
 
 
 def cosine(left, right):
@@ -419,147 +441,16 @@ def generate_receipt(question, selected, matches=()):
     raise ValueError("Invalid receipt response from model.")
 
 
-class Handler(BaseHTTPRequestHandler):
-    def send_body(self, status, body, content_type):
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def send_json(self, status, payload):
-        self.send_body(status, json.dumps(payload, indent=2).encode(), "application/json")
-
-    def do_GET(self):
-        try:
-            path = urlsplit(self.path).path
-            if path in ("/", "/demo"):
-                page = FRONTEND / "index.html"
-                if path == "/demo" or not page.is_file():
-                    page = ROOT / "index.html"
-                self.send_body(200, page.read_bytes(), "text/html; charset=utf-8")
-            elif path.startswith("/assets/") or path == "/favicon.png":
-                asset = (FRONTEND / unquote(path).lstrip("/")).resolve()
-                if asset.is_relative_to(FRONTEND.resolve()) and asset.is_file():
-                    content_type = mimetypes.guess_type(asset)[0] or "application/octet-stream"
-                    self.send_body(200, asset.read_bytes(), content_type)
-                else:
-                    self.send_json(404, {"error": "Asset not found."})
-            elif path.startswith("/source/"):
-                source_id = path.removeprefix("/source/")
-                records = json.loads(SOURCE.read_bytes())
-                record = next((row for row in records if row["id"] == source_id), None)
-                if record is None:
-                    self.send_json(404, {"error": "Source not found."})
-                else:
-                    self.send_json(200, record)
-            elif self.path == "/source":
-                self.send_body(200, SOURCE.read_bytes(), "application/json")
-            elif self.path == "/import":
-                self.send_json(200, stored()[0])
-            elif self.path == "/check":
-                self.send_body(200, (ROOT / "evidence/actual-check.json").read_bytes(),
-                               "application/json")
-            elif self.path == "/stored":
-                receipt, rows = stored()
-                self.send_json(200, {"embedding_model": receipt["embedding_model"],
-                                     "chunks": [dict(row, vector_dimensions=len(vector),
-                                                     vector_preview=vector[:5])
-                                                for row, vector in rows]})
-            else:
-                self.send_json(404, {"error": "Page not found."})
-        except (OSError, sqlite3.Error, ValueError):
-            self.send_json(503, {"error": "Import the catalog before using the app."})
-
-    def do_POST(self):
-        if self.path not in ("/ask", "/browse", "/vend"):
-            self.send_json(404, {"error": "Page not found."})
-            return
-        try:
-            length = int(self.headers["Content-Length"])
-            if not 0 < length <= 8192:
-                raise ValueError
-            payload = json.loads(self.rfile.read(length))
-            token = payload.get("browse_token")
-            activity_id = payload.get("activity_id")
-            if self.path == "/vend" and token is not None:
-                if not isinstance(token, str) or not isinstance(activity_id, str):
-                    raise ValueError
-                self.send_signed_vend(token, activity_id)
-                return
-            question = payload.get("question", "").strip()
-            mood = None
-            if self.path == "/browse" and ("mood_note" in payload or "mood_presets" in payload):
-                note = payload.get("mood_note", "").strip()
-                presets = payload.get("mood_presets", [])
-                if len(note) > 500 or not isinstance(presets, list) or len(presets) > len(MOOD_PRESETS):
-                    raise ValueError
-                presets = {preset.strip().casefold() for preset in presets}
-                if not presets <= MOOD_PRESETS:
-                    raise ValueError
-                mood = (note, presets)
-                question = ". ".join(filter(None, [note, ", ".join(sorted(presets))]))
-                question = question or "Suggest an activity for a short break."
-            rank_by_cosine = self.path == "/browse" and mood is not None and payload.get("rank_by_cosine") is True
-            minutes = None if rank_by_cosine and payload["minutes"] is None else int(payload["minutes"])
-            budget = None if rank_by_cosine and payload["budget"] is None else float(payload["budget"])
-            min_minutes = int(payload.get("min_minutes", 0)) if rank_by_cosine else 0
-            min_budget = float(payload.get("min_budget", 0)) if rank_by_cosine else 0
-            budget_exclusive = rank_by_cosine and payload.get("budget_exclusive") is True
-            surprise = rank_by_cosine and payload.get("surprise") is True
-            if min_minutes < 0 or (minutes is not None and min_minutes > minutes):
-                raise ValueError
-            if not math.isfinite(min_budget) or min_budget < 0 or (budget is not None and min_budget > budget):
-                raise ValueError
-            distance = payload.get("max_distance_miles")
-            if distance is not None:
-                distance = float(distance)
-                if not math.isfinite(distance) or distance < 0:
-                    raise ValueError
-            if self.path == "/vend" and not isinstance(activity_id, str):
-                raise ValueError
-            if not question or (mood is None and len(question) > 500):
-                raise ValueError
-            if minutes is not None and minutes <= 0:
-                raise ValueError
-            if budget is not None and (not math.isfinite(budget) or budget < 0):
-                raise ValueError
-        except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
-            self.send_json(400, {"error": "Check the question, minutes, budget, distance, or selected activity."})
-            return
-        try:
-            if self.path == "/browse":
-                self.send_json(200, browse(question, minutes, budget, distance, mood, rank_by_cosine,
-                                           min_minutes=min_minutes, min_budget=min_budget,
-                                           budget_exclusive=budget_exclusive, surprise=surprise))
-            elif self.path == "/vend":
-                self.send_vend(vend(question, minutes, budget, activity_id))
-            else:
-                self.send_json(200, answer(question, minutes, budget))
-        except (OSError, sqlite3.Error, ValueError):
-            self.send_json(503, {"error": "The catalog or model service is unavailable."})
-
-
-    def send_vend(self, receipt):
-        if receipt is None:
-            self.send_json(409, {"error": "This pick expired or is unavailable. Stock the machine again."})
-        else:
-            self.send_json(200, receipt)
-
-    def send_signed_vend(self, token, activity_id):
-        try:
-            self.send_vend(vend_selection(token, activity_id))
-        except (OSError, sqlite3.Error, ValueError):
-            self.send_json(503, {"error": "The catalog or model service is unavailable."})
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["import", "serve"])
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--if-needed", action="store_true", help="Reuse a matching catalog import.")
     args = parser.parse_args()
     if args.command == "import":
-        print(json.dumps(import_catalog(), indent=2))
+        print(json.dumps(import_catalog_if_needed() if args.if_needed else import_catalog(), indent=2))
     else:
-        ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+        import uvicorn
+
+        uvicorn.run("api:api", host=args.host, port=args.port)

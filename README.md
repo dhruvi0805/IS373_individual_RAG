@@ -1,5 +1,7 @@
 # Dopamenu | IS 373 RAG Demo
 
+The current prototype plan is in [CHANGEDPLAN.md](CHANGEDPLAN.md), with six implementation sprints in [new sprints](new%20sprints/). The notes below describe the existing demo and its earlier design.
+
 Dopamenu recommends an activity from a small catalog using a question, a time limit, and a budget. The [public Dopamenu demo](https://dopamenu.dhruvi.live/) runs real retrieval and language-model generation on DigitalOcean over HTTPS.
 
 ## Assignment demonstration
@@ -30,12 +32,22 @@ The frontend and APIs share an origin in Docker. For local frontend work, run th
 
 ## Run the local app
 
-With Python 3.11 and the Ollama service running:
+Start Docker Desktop or your local Docker engine, then run from the repo root:
 
 ```sh
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Open [the vending machine](http://127.0.0.1:8000/) and check [FastAPI health](http://127.0.0.1:8000/health) for the loaded sqlite-vec version and Ollama model tags. The default models are `all-minilm` (384 dimensions) and `qwen2.5:0.5b`. Set `DOPAMENU_PORT` before starting Compose if port 8000 is already in use. Compose stores the SQLite catalog and Ollama model files in named volumes. A normal stop or restart preserves both.
+
+For a native run with Python 3.11 and Ollama running:
+
+```sh
+python -m pip install -r requirements.txt
 ollama pull all-minilm
 ollama pull qwen2.5:0.5b
-python app.py import
+python app.py import --if-needed
 python app.py serve
 ```
 
@@ -70,7 +82,6 @@ The following notes document the initial design and planned evaluation.
 
 | Research source | Finding and implication |
 | --- | --- |
-| [Lewis et al., Retrieval-Augmented Generation](https://arxiv.org/abs/2005.11401) | RAG conditions generation on retrieved evidence. Dopamenu will pass the shortlisted records to the model and link the answer to those records. |
 | [pgvector documentation](https://github.com/pgvector/pgvector) | PostgreSQL can store vector embeddings, rank them by cosine distance, and filter on ordinary columns. Dopamenu can rank by intent after applying numeric limits. |
 | [Neo4j graph database concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) | A property graph represents entities as nodes and their connections as typed relationships. This could support questions that traverse several links between interests, activities, and places. |
 
