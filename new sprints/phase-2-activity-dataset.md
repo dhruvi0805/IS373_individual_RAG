@@ -4,7 +4,7 @@ Based on [CHANGEDPLAN.md](../CHANGEDPLAN.md#phase-2-activity-dataset).
 
 ## Prerequisite check
 
-- [ ] Phase 1 provides SQLite, sqlite-vec, and the selected Ollama embedding model.
+- [x] Verified sqlite-vec v0.1.9 and Ollama `all-minilm` in the local Compose stack.
 
 ## Scope
 
@@ -12,9 +12,9 @@ Curate 20–40 records with stable IDs, descriptions, benefits, moods, goals, en
 
 ## Acceptance checks
 
-- [ ] Every record has a valid ID, ordered cost and time ranges, and a vector with the configured dimensions.
-- [ ] Re-importing unchanged records adds no duplicates. A meaningful activity edit updates its corresponding vector.
+- [x] Verified 28 catalog-linked records with ordered cost and time ranges and one 384-dimensional vector per ID. A sqlite-vec cosine query returned the expected activity ID.
+- [x] An unchanged re-import embedded zero records. Editing ACT-01 in an isolated database and seed copy updated exactly one vector.
 
 ## Definition of done
 
-The seed dataset and repeatable import are ready for retrieval.
+The seed dataset and repeatable import are ready for retrieval. The separate prototype tables coexist with all 83 existing catalog records.
