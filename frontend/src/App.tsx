@@ -35,7 +35,7 @@ const steps = [
 type Preferences = { moods: string[]; moodNote: string; time?: number | null; budget?: number | null; distance?: number | null; timePreset?: TimePreset; budgetPreset?: BudgetPreset };
 type Stage = "dialogue" | "wizard" | "edit" | "loading" | "browse" | "dispensing" | "receipt";
 const initial: Preferences = { moods: [], moodNote: "" };
-const sorts = ["Best match", "Price", "Time"] as const;
+const sorts = ["Best matches", "Price", "Distance"] as const;
 type Sort = typeof sorts[number];
 
 type Card = {
@@ -395,7 +395,7 @@ export default function App() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Preferences>(initial);
   const [preferences, setPreferences] = useState<Preferences>(initial);
-  const [sort, setSort] = useState<Sort>("Best match");
+  const [sort, setSort] = useState<Sort>("Best matches");
   const [browseToken, setBrowseToken] = useState("");
   const [notices, setNotices] = useState<string[]>([]);
   const [emptyMessage, setEmptyMessage] = useState("No matching snacks.");
@@ -448,7 +448,9 @@ export default function App() {
 
   const ranked = useMemo(() => {
     if (sort === "Price") return [...activities].sort((a, b) => a.price - b.price);
-    if (sort === "Time") return [...activities].sort((a, b) => a.time - b.time);
+    if (sort === "Distance") {
+      return [...activities].sort((a, b) => (a.miles ?? Number.MAX_VALUE) - (b.miles ?? Number.MAX_VALUE));
+    }
     return activities;
   }, [activities, sort]);
   const inspected = ranked.find(activity => activity.id === hovered) ?? ranked[0];
@@ -475,6 +477,7 @@ export default function App() {
     setTranscript([]);
     focusDestination.current = true;
     setDraft(initial);
+    setSort("Best matches");
     setReply("");
     conversation.current = [];
     setFollowUp("");
@@ -805,12 +808,14 @@ export default function App() {
         <div className={`viewport ${closeup ? "is-close" : ""} ${stage === "loading" ? (processing.continuousPan ? "is-stocking is-panning-out" : "is-stocking") : ""} ${stage === "dispensing" || (stage === "receipt" && showReceipt) ? "is-vending" : ""}`}>
           <div className="viewport-grid" />
           {!closeup && <div className="filters" role="group" aria-label="Shelf filters and machine controls">
-            <label className="sort-control">
-              <span className="micro"><Icon name="sliders" /> Sort by</span>
-              <select value={sort} disabled={busy} onChange={event => { setSort(event.target.value as Sort); setHovered(null); }}>
-                {sorts.map(item => <option key={item}>{item}</option>)}
-              </select>
-            </label>
+            <fieldset className="sort-control" disabled={busy}>
+              <legend className="micro">Sort by</legend>
+              {sorts.map(item => <label key={item}>
+                <input type="radio" name="shelf-sort" checked={sort === item}
+                  onChange={() => { setSort(item); setHovered(null); }} />
+                <span>{item}</span>
+              </label>)}
+            </fieldset>
             <button className="machine-menu" aria-label="Machine menu" aria-haspopup="dialog" disabled={busy}
               onClick={() => setDrawer("menu")}><Icon name="more" /></button>
           </div>}
@@ -877,7 +882,7 @@ export default function App() {
                         <Icon name="send" />
                       </button>
                     </form>
-                    <button className="primary-button dialogue-surprise" onClick={() => void activate(initial, true)}>Surprise me</button>
+                    <button className="primary-button dialogue-surprise" onClick={() => void activate(initial, true, "", true)}>Surprise me</button>
                   </div>
                   <div className="screen-actions dialogue-footer">
                     <button className="secondary-button dialogue-skip" onClick={skipToQuickPicks}>

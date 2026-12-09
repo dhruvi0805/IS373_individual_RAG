@@ -237,3 +237,48 @@ Keep the existing kiosk styling and carry preferences forward between screens. T
 - Finishing Quick Picks starts one uninterrupted pan, whether Distance was selected by preset or slider.
 - Submitting edited preferences starts one uninterrupted pan and refreshes the shelf using the new preferences.
 - A slower search leaves the camera at the full machine with loading feedback. When results arrive, the shelf updates in place.
+
+---
+
+# Sprint 10 · Full-screen kiosk layout
+
+- Remove the outer frame around the middle window and expand the kiosk content to fill the browser viewport edge to edge.
+- Keep the vending machine and its touchscreen as part of the interface. Scale and position them for the available space on desktop and mobile.
+- Update the camera framing so the dialogue, stocked shelf, and dispense animation fit within the full-screen layout.
+
+## Acceptance checks
+
+- The kiosk fills the available browser viewport without the outer window border or margins.
+- On desktop and mobile, the dialogue controls, stocked shelf, and collection area remain reachable.
+- The camera pans and dispensing animation work in the full-screen layout.
+
+---
+
+# Sprint 11 · Taller vending machine in full view
+
+- Make the vending machine cabinet taller than it is wide whenever the full machine is visible. Center the cabinet within the existing edge-to-edge kiosk layout.
+- Scale the cabinet to fit the available viewport on desktop and mobile. Keep the shelf, touchscreen, and collection slot visible and usable.
+- Check that the pan from the touchscreen lands on the taller cabinet and that the dispense animation still reaches the collection slot.
+
+- When **Surprise me** is selected on Home or Time, pan immediately from the touchscreen to the full machine in one continuous motion. Fetch picks during the pan and keep **Processing order** visible at the full machine if results are still loading.
+
+## Acceptance checks
+
+- The full-view cabinet is taller than it is wide on desktop and mobile.
+- The camera transition ends with the full cabinet in view, and an activity can still be selected and dispensed.
+- **Surprise me** starts the pan immediately on Home and Time. The shelf fills in place when results arrive.
+
+---
+
+# Sprint 12 · Left-side sorting and 11:10 cabinet
+
+- Move the sort controls from above the vending machine to a rail on its left in the full-machine view. Reclaim the space above the cabinet and keep the rail reachable on narrow screens.
+- Replace the dropdown with a vertical single-select group. List **Best matches**, **Price**, and **Distance** in that order, with **Best matches** selected when the shelf first opens.
+- Keep Best matches in recommendation order. Sort Price from lowest to highest and Distance from nearest to farthest. Place activities with unknown distance after those with a known distance.
+- Set the full-view cabinet height-to-width ratio to **11:10**. Scale both dimensions together to fit beside the sort rail and within the available viewport.
+
+## Acceptance checks
+
+- The three sort options are visible simultaneously to the left of the machine. Exactly one is selected at a time, and the choices work by keyboard.
+- Best matches is preselected. Price and Distance reorder the existing shelf, with unknown distances listed last.
+- The full-view cabinet maintains the 11:10 ratio on desktop and mobile. The touchscreen, shelf, and collection slot remain reachable after the camera pan.
