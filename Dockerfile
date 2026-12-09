@@ -10,10 +10,12 @@ RUN pnpm build
 
 FROM python:3.11-slim
 WORKDIR /app
-COPY app.py index.html ./
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py api.py activity_dataset.py activity_retrieval.py activity_ranking.py activity_dialogue.py mood_search.py index.html retrieval-preview.html ./
 COPY corpus/ corpus/
 COPY evidence/ evidence/
 COPY --from=frontend /build/dist/ frontend/dist/
 ENV DOPAMENU_DB=/data/catalog.sqlite
 EXPOSE 8000
-CMD ["sh", "-c", "python app.py import && exec python app.py serve --host 0.0.0.0"]
+CMD ["sh", "-c", "python app.py import --if-needed && python activity_dataset.py && exec python app.py serve --host 0.0.0.0"]

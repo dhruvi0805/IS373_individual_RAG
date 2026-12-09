@@ -1,0 +1,524 @@
+{
+  "ignore_phrases": [
+    "starving for ideas",
+    "hungry for ideas",
+    "hungry to learn",
+    "dying to try",
+    "starving for creative ideas",
+    "starving for new ideas",
+    "hungry for creative ideas",
+    "hungry for new ideas"
+  ],
+  "rules": [
+    {
+      "aliases": [
+        "tired",
+        "sleepy",
+        "drained",
+        "wiped",
+        "low energy",
+        "exhausted",
+        "worn out"
+      ],
+      "signals": [
+        "relaxed",
+        "low_effort",
+        "quiet"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "quiet only",
+        "must be quiet",
+        "silence only"
+      ],
+      "signals": [
+        "quiet"
+      ],
+      "mode": "required"
+    },
+    {
+      "aliases": [
+        "bored",
+        "need a change",
+        "something different",
+        "boredom"
+      ],
+      "signals": [
+        "playful",
+        "curious",
+        "novelty"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "restless",
+        "want to move",
+        "need to stretch",
+        "sluggish",
+        "want to wake up",
+        "need an energy boost"
+      ],
+      "signals": [
+        "active",
+        "movement",
+        "easy_start"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "hungry",
+        "starving",
+        "need food",
+        "want food"
+      ],
+      "signals": [
+        "food"
+      ],
+      "mode": "intent"
+    },
+    {
+      "aliases": [
+        "want lunch",
+        "need lunch",
+        "lunch",
+        "want dinner",
+        "dinner",
+        "breakfast",
+        "want a meal",
+        "meal"
+      ],
+      "signals": [
+        "meal"
+      ],
+      "mode": "intent"
+    },
+    {
+      "aliases": [
+        "snacky",
+        "peckish",
+        "want a little bite",
+        "craving a snack",
+        "snack"
+      ],
+      "signals": [
+        "snack"
+      ],
+      "mode": "intent"
+    },
+    {
+      "aliases": [
+        "need caffeine",
+        "coffee break",
+        "need coffee",
+        "want coffee",
+        "coffee",
+        "espresso"
+      ],
+      "signals": [
+        "coffee"
+      ],
+      "mode": "intent"
+    },
+    {
+      "aliases": [
+        "craving tea",
+        "want tea",
+        "need tea",
+        "tea"
+      ],
+      "signals": [
+        "tea"
+      ],
+      "mode": "intent"
+    },
+    {
+      "aliases": [
+        "thirsty",
+        "want a drink",
+        "need a drink",
+        "drink"
+      ],
+      "signals": [
+        "drink"
+      ],
+      "mode": "intent"
+    },
+    {
+      "aliases": [
+        "want a cold drink",
+        "cold drink"
+      ],
+      "signals": [
+        "cold_drink"
+      ],
+      "mode": "intent"
+    },
+    {
+      "aliases": [
+        "non caffeinated",
+        "no caffeine",
+        "caffeine free",
+        "decaf"
+      ],
+      "signals": [
+        "caffeine_free"
+      ],
+      "mode": "required"
+    },
+    {
+      "aliases": [
+        "stressed",
+        "overwhelmed",
+        "need to unwind",
+        "unwind"
+      ],
+      "signals": [
+        "relaxed",
+        "quiet",
+        "low_effort"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "anxious",
+        "jittery",
+        "on edge"
+      ],
+      "signals": [
+        "relaxed",
+        "low_stimulation",
+        "easy_to_stop"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "overstimulated",
+        "too much noise",
+        "need silence",
+        "quiet",
+        "silent"
+      ],
+      "signals": [
+        "quiet",
+        "low_stimulation"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "sad",
+        "down",
+        "gloomy"
+      ],
+      "signals": [
+        "gentle",
+        "low_effort"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "frustrated",
+        "annoyed",
+        "need to cool off"
+      ],
+      "signals": [
+        "short_reset",
+        "gentle"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "angry",
+        "need to blow off steam"
+      ],
+      "signals": [
+        "active",
+        "movement",
+        "adjustable_effort"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "happy",
+        "upbeat",
+        "in a good mood",
+        "silly",
+        "want to laugh",
+        "feel goofy"
+      ],
+      "signals": [
+        "playful"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "homesick",
+        "want something familiar"
+      ],
+      "signals": [
+        "relaxed",
+        "familiar",
+        "low_effort"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "want alone time",
+        "solo today",
+        "need space",
+        "alone",
+        "solo"
+      ],
+      "signals": [
+        "solo",
+        "self_paced"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "lonely",
+        "want company",
+        "want to talk",
+        "catch up",
+        "do something together",
+        "with friends",
+        "with my friend",
+        "with a friend",
+        "hang out"
+      ],
+      "signals": [
+        "social",
+        "small_group",
+        "conversation"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "crowd",
+        "crowds",
+        "crowded"
+      ],
+      "signals": [
+        "crowd"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "competitive",
+        "want to win",
+        "challenge me"
+      ],
+      "signals": [
+        "playful",
+        "challenge",
+        "scored"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "a game",
+        "play a game",
+        "game",
+        "games",
+        "board game"
+      ],
+      "signals": [
+        "game"
+      ],
+      "mode": "specific"
+    },
+    {
+      "aliases": [
+        "intrigued",
+        "want to learn",
+        "curious about something new",
+        "curious"
+      ],
+      "signals": [
+        "curious",
+        "learning",
+        "novelty"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "want to get out",
+        "new scenery",
+        "somewhere different"
+      ],
+      "signals": [
+        "adventurous",
+        "change_of_setting"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "raining",
+        "stuck inside",
+        "somewhere indoors",
+        "maybe indoors",
+        "indoors",
+        "inside"
+      ],
+      "signals": [
+        "indoor"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "indoors only",
+        "must be indoors",
+        "only indoors",
+        "stay indoors"
+      ],
+      "signals": [
+        "indoor"
+      ],
+      "mode": "required"
+    },
+    {
+      "aliases": [
+        "need fresh air",
+        "want to go outside",
+        "outdoors",
+        "outside"
+      ],
+      "signals": [
+        "outdoor"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "outdoors only",
+        "outside only",
+        "must be outdoors"
+      ],
+      "signals": [
+        "outdoor"
+      ],
+      "mode": "required"
+    },
+    {
+      "aliases": [
+        "using a wheelchair",
+        "wheelchair accessible"
+      ],
+      "signals": [
+        "wheelchair_accessible"
+      ],
+      "mode": "required"
+    },
+    {
+      "aliases": [
+        "want to stay seated",
+        "must be seated",
+        "seated only",
+        "can't stand"
+      ],
+      "signals": [
+        "seated"
+      ],
+      "mode": "required"
+    },
+    {
+      "aliases": [
+        "can't walk far",
+        "cannot walk far"
+      ],
+      "signals": [
+        "short_distance"
+      ],
+      "mode": "distance"
+    },
+    {
+      "aliases": [
+        "in a rush",
+        "between classes",
+        "only a few minutes"
+      ],
+      "signals": [
+        "short_reset"
+      ],
+      "mode": "short_time"
+    },
+    {
+      "aliases": [
+        "no money",
+        "broke",
+        "can't spend anything",
+        "cannot spend anything",
+        "free only"
+      ],
+      "signals": [],
+      "mode": "free"
+    },
+    {
+      "aliases": [
+        "can't decide",
+        "surprise me",
+        "anything is fine"
+      ],
+      "signals": [],
+      "mode": "discover"
+    },
+    {
+      "aliases": [
+        "inspired",
+        "crafty",
+        "want to make something",
+        "hands on",
+        "art",
+        "craft"
+      ],
+      "signals": [
+        "creative",
+        "hands_on"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "distracted",
+        "need to focus",
+        "want a puzzle",
+        "puzzle"
+      ],
+      "signals": [
+        "focused",
+        "puzzle"
+      ],
+      "mode": "boost"
+    },
+    {
+      "aliases": [
+        "energized",
+        "energetic",
+        "full of energy"
+      ],
+      "signals": [
+        "active",
+        "movement"
+      ],
+      "mode": "boost"
+    }
+  ]
+}

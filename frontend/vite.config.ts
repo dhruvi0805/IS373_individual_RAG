@@ -6,8 +6,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: Object.fromEntries(
-      ["/browse", "/vend", "/source", "/demo", "/import", "/stored", "/check"].map(
-        route => [route, "http://127.0.0.1:8000"],
+      ["/browse", "/vend", "/dialogue", "/recommendation-feedback", "/source", "/demo", "/import", "/stored", "/check"].map(
+        route => [route, "http://127.0.0.1:8001"],
       ),
     ),
   },

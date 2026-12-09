@@ -3,3 +3,7 @@ data/
 /frontend/node_modules/
 /frontend/dist/
 /frontend/.pnpm-store/
+
+# Python virtual environments
+.venv/
+.venv-pyenv-backup/

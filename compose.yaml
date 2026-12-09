@@ -3,17 +3,26 @@ services:
     image: ollama/ollama
     volumes:
       - models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
   models:
     image: ollama/ollama
     depends_on:
-      - ollama
+      ollama:
+        condition: service_healthy
     environment:
       OLLAMA_HOST: http://ollama:11434
+      EMBED_MODEL: ${EMBED_MODEL:-all-minilm}
+      ANSWER_MODEL: ${ANSWER_MODEL:-qwen2.5:0.5b}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        until ollama list >/dev/null 2>&1; do sleep 2; done
-        ollama pull all-minilm && ollama pull qwen2.5:0.5b
+        for model in "$$EMBED_MODEL" "$$ANSWER_MODEL"; do
+          ollama show "$$model" >/dev/null 2>&1 || ollama pull "$$model" || exit 1
+        done
   app:
     build: .
     depends_on:
@@ -21,10 +30,17 @@ services:
         condition: service_completed_successfully
     environment:
       OLLAMA_URL: http://ollama:11434
+      EMBED_MODEL: ${EMBED_MODEL:-all-minilm}
+      ANSWER_MODEL: ${ANSWER_MODEL:-qwen2.5:0.5b}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${DOPAMENU_PORT:-8000}:8000"
     volumes:
       - catalog:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 volumes:
   models:
   catalog:
