@@ -252,6 +252,9 @@
 .preferences-dialogue .preference-composer { width: auto; margin: 0 10px 10px; flex-shrink: 0; }
 .preferences-sidebar { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 10px; border-left: 1px solid #d9e2d6; background: #ebf1e8; scrollbar-width: thin; }
 .preferences-sidebar fieldset { min-width: 0; }
+.sidebar-controls { display: flex; flex-direction: column; gap: 10px; }
+.apply-preferences { width: 100%; margin-top: auto; min-height: 32px; }
+.apply-preferences:disabled { background: #526954; box-shadow: none; cursor: default; }
 .preferences-sidebar legend, .preferences-sidebar label { font-size: 11px; font-weight: 800; }
 .preferences-sidebar label { display: block; }
 .sidebar-distance-note { font-size: 9px; font-weight: 500; color: var(--muted); }

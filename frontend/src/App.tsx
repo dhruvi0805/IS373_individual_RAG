@@ -309,8 +309,19 @@ function BudgetControl({ preferences, onChange, onRelease, direct = false }: {
   </div>;
 }
 
-function PreferenceSidebar({ preferences, onChange }: {
+function filterKey(preferences: Preferences) {
+  return JSON.stringify([
+    [...new Set(preferences.moods)].sort(),
+    preferences.time ?? null, preferences.timePreset?.min ?? 0,
+    preferences.budget ?? null, preferences.budgetPreset?.min ?? 0,
+    preferences.budget != null && Boolean(preferences.budgetPreset?.exclusive),
+    preferences.distance ?? null,
+  ]);
+}
+
+function PreferenceSidebar({ preferences, onChange, onApply, dirty, pending }: {
   preferences: Preferences; onChange: (preferences: Preferences) => void;
+  onApply: () => void; dirty: boolean; pending: boolean;
 }) {
   const timeIndex = preferences.timePreset ? timePresets.indexOf(preferences.timePreset) : -1;
   const budgetIndex = preferences.budgetPreset ? budgetPresets.indexOf(preferences.budgetPreset) : -1;
@@ -319,45 +330,49 @@ function PreferenceSidebar({ preferences, onChange }: {
     : preferences.budget == null ? "any" : preferences.budget === 0 ? "0" : "custom";
   const distanceIndex = distanceLimits.indexOf(preferences.distance ?? null);
   return <aside className="preferences-sidebar" aria-label="Search preferences">
-    <fieldset>
-      <legend>Mood</legend>
-      <div className="sidebar-moods">
-        {moodOptions.map(([label]) => {
-          const pressed = preferences.moods.includes(label);
-          return <button key={label} type="button" aria-pressed={pressed}
-            onClick={() => onChange({ ...preferences, moods: pressed
-              ? preferences.moods.filter(mood => mood !== label) : [...preferences.moods, label] })}>{label}</button>;
-        })}
-      </div>
+    <fieldset className="sidebar-controls" disabled={pending}>
+      <fieldset>
+        <legend>Mood</legend>
+        <div className="sidebar-moods">
+          {moodOptions.map(([label]) => {
+            const pressed = preferences.moods.includes(label);
+            return <button key={label} type="button" aria-pressed={pressed}
+              onClick={() => onChange({ ...preferences, moods: pressed
+                ? preferences.moods.filter(mood => mood !== label) : [...preferences.moods, label] })}>{label}</button>;
+          })}
+        </div>
+      </fieldset>
+      <label>Time
+        <select value={timeValue} onChange={event => {
+          const preset = event.target.value === "any" ? undefined : timePresets[Number(event.target.value)];
+          onChange({ ...preferences, time: preset?.max ?? null, timePreset: preset });
+        }}>
+          <option value="any">Any time</option>
+          {timeValue === "custom" && <option value="custom">Up to {formatTime(preferences.time!)}</option>}
+          {timePresets.map((preset, index) => <option value={index} key={preset.label}>{preset.label}</option>)}
+        </select>
+      </label>
+      <label>Budget
+        <select value={budgetValue} onChange={event => {
+          const preset = event.target.value === "any" ? undefined : budgetPresets[Number(event.target.value)];
+          onChange({ ...preferences, budget: preset?.max ?? null, budgetPreset: preset });
+        }}>
+          <option value="any">Any budget</option>
+          {budgetValue === "custom" && <option value="custom">Up to {receiptPrice.format(preferences.budget!)}</option>}
+          {budgetPresets.map((preset, index) => <option value={index} key={preset.label}>{preset.label}</option>)}
+        </select>
+      </label>
+      <label>Distance <span className="sidebar-distance-note">from NJIT</span>
+        <select value={distanceIndex >= 0 ? String(distanceIndex) : "custom"} onChange={event => {
+          onChange({ ...preferences, distance: distanceLimits[Number(event.target.value)] });
+        }}>
+          {distanceIndex < 0 && <option value="custom">Within {preferences.distance} miles</option>}
+          {distanceLabels.map((label, index) => <option value={index} key={label}>{label}</option>)}
+        </select>
+      </label>
     </fieldset>
-    <label>Time
-      <select value={timeValue} onChange={event => {
-        const preset = event.target.value === "any" ? undefined : timePresets[Number(event.target.value)];
-        onChange({ ...preferences, time: preset?.max ?? null, timePreset: preset });
-      }}>
-        <option value="any">Any time</option>
-        {timeValue === "custom" && <option value="custom">Up to {formatTime(preferences.time!)}</option>}
-        {timePresets.map((preset, index) => <option value={index} key={preset.label}>{preset.label}</option>)}
-      </select>
-    </label>
-    <label>Budget
-      <select value={budgetValue} onChange={event => {
-        const preset = event.target.value === "any" ? undefined : budgetPresets[Number(event.target.value)];
-        onChange({ ...preferences, budget: preset?.max ?? null, budgetPreset: preset });
-      }}>
-        <option value="any">Any budget</option>
-        {budgetValue === "custom" && <option value="custom">Up to {receiptPrice.format(preferences.budget!)}</option>}
-        {budgetPresets.map((preset, index) => <option value={index} key={preset.label}>{preset.label}</option>)}
-      </select>
-    </label>
-    <label>Distance <span className="sidebar-distance-note">from NJIT</span>
-      <select value={distanceIndex >= 0 ? String(distanceIndex) : "custom"} onChange={event => {
-        onChange({ ...preferences, distance: distanceLimits[Number(event.target.value)] });
-      }}>
-        {distanceIndex < 0 && <option value="custom">Within {preferences.distance} miles</option>}
-        {distanceLabels.map((label, index) => <option value={index} key={label}>{label}</option>)}
-      </select>
-    </label>
+    <button type="button" className="primary-button apply-preferences"
+      disabled={!dirty || pending} onClick={onApply}>Apply filters</button>
   </aside>;
 }
 
@@ -367,6 +382,7 @@ export default function App() {
   const [editorReply, setEditorReply] = useState("");
   const [transcript, setTranscript] = useState<DialogueEntry[]>([]);
   const [editorPending, setEditorPending] = useState(false);
+  const [editorOutgoing, setEditorOutgoing] = useState("");
   const editorRequest = useRef<AbortController | null>(null);
   const transcriptView = useRef<HTMLDivElement | null>(null);
   const conversation = useRef<string[]>([]);
@@ -439,6 +455,7 @@ export default function App() {
   const drawerActivities = (drawer === "saved" ? saved : drawer === "history" ? history : [])
     .flatMap(id => seen[id] ? [seen[id]] : []);
   const currency = closeup ? draft : preferences;
+  const filtersChanged = filterKey(draft) !== filterKey(preferences);
 
   const goToStep = (index: number) => {
     window.clearTimeout(wizardTimer.current);
@@ -454,6 +471,7 @@ export default function App() {
     editorRequest.current?.abort();
     setEditorPending(false);
     setEditorReply("");
+    setEditorOutgoing("");
     setTranscript([]);
     focusDestination.current = true;
     setDraft(initial);
@@ -477,7 +495,6 @@ export default function App() {
   const edit = () => {
     focusDestination.current = true;
     setDraft(preferences);
-    setEditorReply("");
     setError("");
     setStage("edit");
   };
@@ -485,6 +502,7 @@ export default function App() {
   const finishEditing = () => {
     editorRequest.current?.abort();
     setEditorPending(false);
+    setEditorOutgoing("");
     setDraft(preferences);
     setError("");
     focusDestination.current = true;
@@ -521,6 +539,7 @@ export default function App() {
     setDraft(submitted);
     setError("");
     setEditorPending(true);
+    setEditorOutgoing(userMessage ?? "");
     if (userMessage) {
       setEditorReply("");
       setTranscript(current => [...current, { role: "user", text: userMessage }]);
@@ -537,16 +556,19 @@ export default function App() {
       const picks = storeResults(result, submitted, true);
       setTranscript(current => [...current, { role: "robot", picks: picks.slice(0, 2),
         text: picks.length ? undefined : result.empty_message ?? "No activities fit your preferences." }]);
+      setSort(sorts[0]);
+      focusDestination.current = true;
+      setStage("browse");
     } catch (failure) {
       if (!controller.signal.aborted) {
-        setError(failure instanceof Error ? failure.message : "Unable to refresh your picks.");
-        setDraft(preferences);
+        setError(failure instanceof Error ? failure.message : "Unable to refresh your picks. Try again.");
         if (userMessage) setEditorReply(current => current || userMessage);
       }
     } finally {
       if (editorRequest.current === controller) {
         editorRequest.current = null;
         setEditorPending(false);
+        setEditorOutgoing("");
       }
     }
   };
@@ -554,6 +576,7 @@ export default function App() {
   const submitEditorReply = () => {
     const text = editorReply.trim();
     if (!text) return;
+    if (editorPending && editorOutgoing === text) return;
     const limits = readLimits(text);
     const moods = readMoods(text);
     void refreshEditor({
@@ -921,10 +944,13 @@ export default function App() {
                             }
                           }} />
                       </div>
-                      <button className="primary-button dialogue-send" aria-label="Send follow-up" disabled={!editorReply.trim()}><Icon name="send" /></button>
+                      <button className="primary-button dialogue-send" aria-label="Send follow-up" disabled={!editorReply.trim() || (editorPending && editorReply.trim() === editorOutgoing)}><Icon name="send" /></button>
                     </form>
                   </section>
-                  <PreferenceSidebar preferences={draft} onChange={next => void refreshEditor(next)} />
+                  <PreferenceSidebar preferences={draft} onChange={setDraft} dirty={filtersChanged}
+                    pending={editorPending} onApply={() => {
+                      if (filtersChanged && !editorRequest.current) void refreshEditor(draft);
+                    }} />
                 </div>}
               </div> : <button className="touchscreen mini-screen" disabled={busy} ref={touchButton} onClick={edit} aria-label="Edit preferences on the touchscreen">
                 <span className="mini-os micro"><i /> DOPAMENU OS</span>
