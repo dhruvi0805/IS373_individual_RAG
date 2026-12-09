@@ -88,7 +88,7 @@
     result.querySelector('#result-title').textContent = isRanking
       ? 'Selected activities' : 'Closest activities by cosine similarity';
     result.querySelector('#result-note').textContent = isRanking
-      ? (data.reason || '') : 'Similarity shortlist before budget and time filtering.';
+      ? (data.reason || '') : 'Up to 12 active activities ordered by cosine similarity.';
     result.querySelector('ol').replaceChildren(...items.map(candidate => {
       const item = node('li', '');
       const title = node('a', candidate.name);

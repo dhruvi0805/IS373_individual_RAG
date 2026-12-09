@@ -6,7 +6,6 @@ import json
 import math
 import os
 import re
-import random
 import sqlite3
 import time
 from contextlib import closing
@@ -14,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-from mood_search import analyze, eligible_for_mood, preference_notices, profile
+from mood_search import analyze, profile
 
 ROOT = Path(__file__).resolve().parent
 FRONTEND = ROOT / "frontend/dist"
@@ -22,7 +21,6 @@ SOURCE = ROOT / "corpus/catalog.json"
 DATABASE = Path(os.getenv("DOPAMENU_DB", str(ROOT / "data/catalog.sqlite")))
 OLLAMA = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "all-minilm")
-MIN_SIMILARITY = 0.20
 ANSWER_MODEL = os.getenv("ANSWER_MODEL", "qwen2.5:0.5b")
 BROWSE_KEY = os.urandom(32)
 BROWSE_TTL = 900
@@ -104,9 +102,9 @@ def import_catalog():
     with closing(connect()) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, chunk TEXT, vector TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS imports (receipt TEXT)")
-        db.execute("DELETE FROM chunks")
         db.execute("DELETE FROM imports")
-        db.executemany("INSERT INTO chunks VALUES (?, ?, ?)",
+        db.executemany("INSERT INTO chunks (id, chunk, vector) VALUES (?, ?, ?) "
+                       "ON CONFLICT (id) DO UPDATE SET chunk=excluded.chunk, vector=excluded.vector",
                        [(row["id"], json.dumps(row), json.dumps(vector))
                         for row, vector in zip(records, vectors)])
         db.execute("INSERT INTO imports VALUES (?)", (json.dumps(receipt),))
@@ -156,179 +154,6 @@ def top_ids(scored):
     return [source_id for score, source_id in scored if round(score, 6) == best]
 
 
-def retrieve(question, minutes, budget, limit=3, max_distance=None, snapshot=None, mood=None, rank_by_cosine=False,
-             *, min_minutes=0, min_budget=0, budget_exclusive=False):
-    receipt, rows = stored() if snapshot is None else snapshot
-    eligible = [(row, vector) for row, vector in rows
-                if row["kind"] == "activity"
-                and row["minutes"] >= min_minutes
-                and row["cost"] >= min_budget
-                and (minutes is None or row["minutes"] <= minutes)
-                and (budget is None or (row["cost"] < budget if budget_exclusive else row["cost"] <= budget))
-                and (max_distance is None or (row.get("distance_miles") is not None
-                                              and row["distance_miles"] <= max_distance))]
-    signals = analyze(mood[0]) if mood is not None else None
-    if signals is not None:
-        eligible = [(row, vector) for row, vector in eligible if eligible_for_mood(row, signals)]
-    query_words = words(question)
-    keyword = sorted(
-        ((len(query_words & words(f'{row["title"]} {row["passage"]}')), row["id"])
-         for row, _ in eligible),
-        key=lambda item: (-item[0], item[1]),
-    )
-    keyword_leaders = top_ids(keyword) if keyword and keyword[0][0] else []
-    passages = []
-    vector_leaders = []
-    best_eligible_similarity = None
-    if eligible:
-        vector = embed([question], receipt["embedding_model"])[0]
-        if len(vector) != receipt["dimensions"]:
-            raise ValueError("Query embedding dimensions differ from the stored catalog.")
-        ranked = sorted(((cosine(vector, candidate), row) for row, candidate in eligible),
-                        key=lambda item: (-item[0], item[1]["id"]))
-        best_eligible_similarity = round(ranked[0][0], 6)
-        accepted = ranked if rank_by_cosine else [(score, row) for score, row in ranked if score >= MIN_SIMILARITY]
-        vector_leaders = top_ids([(score, row["id"]) for score, row in accepted])
-        if mood is None:
-            passages = [dict(row, cosine_similarity=round(score, 6)) for score, row in accepted[:limit]]
-        else:
-            _, presets = mood
-            terms = words(signals["text"]) - MOOD_FILLER
-            matches = []
-            for similarity, row in ranked:
-                tags = {tag.casefold() for tag in row.get("moods", [])}
-                traits = profile(row)
-                content = words(" ".join([row["title"], row["passage"], row.get("venue_name", "")])) | traits
-                keywords = terms & content
-                matching_presets = presets & tags
-                inferred = signals["inferred"] & traits
-                explicit = (signals["intents"] | signals["specific"] | signals["required"]) & traits
-                supported = bool(keywords or matching_presets or inferred or explicit)
-                if not rank_by_cosine and "discover" not in signals["cues"] and not supported and similarity < 0.30:
-                    continue
-                keyword_bonus = 0.12 * min(len(keywords), 3) / 3
-                preset_bonus = 0.08 * len(matching_presets) / max(len(presets), 1)
-                mapped_bonus = min(0.12, 0.035 * len(inferred)) + min(0.14, 0.07 * len(explicit))
-                matches.append(dict(
-                    row, cosine_similarity=round(similarity, 6),
-                    match_score=round(similarity if rank_by_cosine else similarity + keyword_bonus + preset_bonus + mapped_bonus, 6),
-                    matched_keywords=sorted(keywords), matched_presets=sorted(matching_presets),
-                    matched_signals=sorted((inferred | explicit) - matching_presets - keywords),
-                ))
-            if not rank_by_cosine:
-                matches.sort(key=lambda row: (-row["match_score"], -row["cosine_similarity"], row["id"]))
-            if not rank_by_cosine and "discover" in signals["cues"]:
-                first, rest, seen = [], [], set()
-                for row in matches:
-                    primary = next(iter(row.get("moods", [])), None)
-                    (rest if primary in seen else first).append(row)
-                    seen.add(primary)
-                matches = first + rest
-            passages = matches[:limit]
-
-    return {
-        "question": question, "max_minutes": minutes, "max_budget_usd": budget,
-        **({"preference_notices": preference_notices(signals, minutes, budget, max_distance),
-            "empty_message": ("No " + ", ".join(sorted(signals["intents"])).replace("_", " ")
-                              + " options fit your preferences.") if signals["intents"] and not passages else None}
-           if signals is not None else {}),
-        "retrieved": passages,
-        "minimum_cosine_similarity": MIN_SIMILARITY,
-        "best_eligible_cosine_similarity": best_eligible_similarity,
-        "vector_top_ids": vector_leaders,
-        "keyword_top_ids": keyword_leaders,
-        "keyword_top_result": keyword_leaders[0] if len(keyword_leaders) == 1 else None,
-    }
-
-def answer(question, minutes, budget):
-    trace = retrieve(question, minutes, budget)
-    passages = trace["retrieved"]
-    if not passages:
-        return {
-            **trace, "generation_model": None,
-            "answer": "The catalog has no supported match within your time and budget.",
-            "citations": [], "citation_check": "no citations",
-            "checked_at_utc": datetime.now(timezone.utc).isoformat(),
-        }
-
-    prompt = (
-        "You are Dopamenu. Answer the question in one or two short sentences. "
-        "Use only the activity records below. Cite the activity ID in square brackets and "
-        "give its exact minutes and cost. If none fits the requested activity, say so. "
-        "Do not invent activities. Put the bracketed ID immediately after the activity name. "
-        "Example format: Try the activity [ACT-ID]. It takes N minutes and costs $N.\n\n"
-        f"Question: {question}\nMaximum minutes: {minutes}\nMaximum budget: {budget} USD\n"
-        f"Activity records: {json.dumps(passages)}"
-    )
-    options = {"temperature": 0, "num_predict": 100}
-    request = {"model": ANSWER_MODEL, "prompt": prompt, "stream": False, "options": options}
-    response = model_request("/api/generate", request)
-    generated = response["response"].strip()
-    citations = re.findall(r"\[(ACT-\d+)\]", generated)
-    supported_ids = {row["id"] for row in passages}
-    if not citations or not set(citations) <= supported_ids:
-        examples = ", ".join(f'{row["title"]} [{row["id"]}]' for row in passages)
-        correction = (
-            "\nGive one short answer. If the records support the requested activity, copy its "
-            "name and bracketed ID exactly from these labels, then state its time and cost: "
-            f"{examples}. If none fits, say so."
-        )
-        retry = model_request("/api/generate", {**request, "prompt": prompt + correction})
-        revised = retry["response"].strip()
-        revised_citations = re.findall(r"\[(ACT-\d+)\]", revised)
-        if revised_citations and set(revised_citations) <= supported_ids:
-            response, generated, citations = retry, revised, revised_citations
-    return {
-        **trace,
-        "generation_model": response.get("model", ANSWER_MODEL),
-        "answer": generated,
-        "citations": citations,
-        "citation_check": (
-            "valid source IDs" if citations and set(citations) <= supported_ids
-            else "invalid source IDs" if citations else "no citations"
-        ),
-        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
-    }
-
-
-def surprise_picks(cards, limit=12):
-    def categories(card):
-        minutes, cost = card["minutes"], card["cost"]
-        duration = 0 if minutes <= 15 else 1 if minutes <= 30 else 2 if minutes < 60 else 3
-        price = 0 if cost == 0 else 1 if cost < 15 else 2 if cost <= 30 else 3 if cost < 45 else 4
-        return (next(iter(card.get("moods", [])), ""), duration, price)
-
-    pool = [(card, categories(card)) for card in cards]
-    random.shuffle(pool)
-    counts = [{}, {}, {}]
-    picks = []
-    while pool and len(picks) < limit:
-        index = min(range(len(pool)), key=lambda index: sum(
-            count.get(value, 0) for count, value in zip(counts, pool[index][1])
-        ))
-        card, category = pool.pop(index)
-        picks.append(card)
-        for count, value in zip(counts, category):
-            count[value] = count.get(value, 0) + 1
-    return picks
-
-
-def browse(question, minutes, budget, max_distance, mood=None, rank_by_cosine=False,
-           *, min_minutes=0, min_budget=0, budget_exclusive=False, surprise=False):
-    snapshot = stored()
-    open_preferences = (not mood or not any(mood)) and minutes is None and budget is None and max_distance is None
-    if surprise and open_preferences and not min_minutes and not min_budget:
-        trace = {"retrieved": surprise_picks(card for card, _ in snapshot[1] if card["kind"] == "activity")}
-    else:
-        trace = retrieve(question, minutes, budget, limit=36 if surprise else 12,
-                         max_distance=max_distance, snapshot=snapshot, mood=mood, rank_by_cosine=rank_by_cosine,
-                         min_minutes=min_minutes, min_budget=min_budget, budget_exclusive=budget_exclusive)
-        if surprise:
-            trace["retrieved"] = surprise_picks(trace["retrieved"])
-    token = sign_selection(question, snapshot[0], trace["retrieved"], minutes, budget, max_distance)
-    return {**trace, "browse_token": token}
-
-
 def sign_selection(question, receipt, cards, minutes=None, budget=None, max_distance=None, session_id=None):
     selection = {
         "question": question, "minutes": minutes, "budget": budget,
@@ -370,17 +195,23 @@ def vend_selection(token, activity_id):
         imported = db.execute("SELECT receipt FROM imports").fetchone()
         if imported is None or json.loads(imported["receipt"])["imported_at_utc"] != selection["revision"]:
             return None
-        row = db.execute("SELECT chunk FROM chunks WHERE id = ?", (activity_id,)).fetchone()
+        row = db.execute("SELECT card FROM activities WHERE activity_id = ? AND status = 'active'",
+                         (activity_id,)).fetchone()
     if row is None:
         return None
     matches = selection.get("matches", {}).get(activity_id, [])
-    return generate_receipt(selection["question"], json.loads(row["chunk"]), matches)
-
-
-def vend(question, minutes, budget, activity_id):
-    trace = retrieve(question, minutes, budget, limit=12)
-    selected = next((card for card in trace["retrieved"] if card["id"] == activity_id), None)
-    return generate_receipt(question, selected) if selected is not None else None
+    selected = json.loads(row["card"])
+    try:
+        return generate_receipt(selection["question"], selected, matches)
+    except (OSError, ValueError):
+        passage = selected["passage"]
+        return {
+            "activity": selected,
+            "answer": passage,
+            "generation_model": None,
+            "citation": {"id": activity_id, "url": f"/source/{activity_id}"},
+            "evidence": {"passage": passage, "notes": []},
+        }
 
 
 def generate_receipt(question, selected, matches=()):

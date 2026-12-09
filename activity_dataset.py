@@ -7,14 +7,18 @@ import re
 from contextlib import closing
 from pathlib import Path
 
+from sqlite_vec import serialize_float32
+
 from app import EMBED_MODEL, ROOT, SOURCE, connect, embed
 
 SEED = ROOT / "corpus/activity-seed.json"
+INDEX_REVISION = 2
 FIELDS = (
     "activity_id", "name", "description", "category", "benefits", "suitable_moods",
     "suitable_goals", "energy_level", "social_level", "min_cost", "max_cost",
-    "duration_min", "duration_max", "environment", "embedding_text",
+    "duration_min", "duration_max", "environment", "embedding_text", "card", "status",
 )
+EMBEDDING_TEXT_FIELD = FIELDS.index("embedding_text")
 
 
 def tags(values):
@@ -31,9 +35,18 @@ def load_seed(path):
     activities = {}
     for profile in json.loads(path.read_bytes()):
         activity_id = profile["activity_id"]
-        if not re.fullmatch(r"ACT-\d+", activity_id) or activity_id in activities or activity_id not in catalog:
-            raise ValueError(f"Invalid, unknown, or duplicate activity ID: {activity_id}")
-        item = catalog[activity_id]
+        if not re.fullmatch(r"ACT-\d+", activity_id) or activity_id in activities or activity_id in catalog:
+            raise ValueError(f"Invalid or conflicting active activity ID: {activity_id}")
+        source_id = profile.get("source_activity_id")
+        if source_id:
+            item = dict(catalog[source_id], source_activity_id=source_id)
+        else:
+            item = {
+                "kind": "activity", "title": profile["title"], "passage": profile["description"],
+                "cost": profile["cost"], "minutes": profile["minutes"], "moods": profile["moods"],
+                "venue_name": profile["location"], "duration_is_estimated": True,
+                "tags": profile["tags"], "traits": profile["tags"],
+            }
         name, description, category = item["title"], item["passage"], profile["category"]
         energy, social, environment = (profile[field] for field in
                                        ("energy_level", "social_level", "environment"))
@@ -46,23 +59,24 @@ def load_seed(path):
                 or type(duration) is not int or duration <= 0):
             raise ValueError(f"Invalid activity metadata: {activity_id}")
         benefits, moods, goals = (profile["benefits"], item["moods"], profile["suitable_goals"])
-        price = "Free" if cost == 0 else f"Estimated cost: ${cost:g}"
-        text = (
-            f"{name}. {description} Category: {category}. Benefits: {tags(benefits)}. "
-            f"Suitable moods: {tags(moods)}. Goals: {tags(goals)}. "
-            f"Energy: {energy}. Social setting: {social}. Environment: {environment}. "
-            f"{price}. Estimated duration: {duration} minutes."
-        )
+        labels = item.get("tags", item.get("traits", []))
+        motivation = profile.get("motivation_requirement")
+        card = dict(item, id=activity_id, status="active", energy_level=energy,
+                    motivation_requirement=motivation, tags=labels, environment=environment,
+                    location=item.get("venue_name"), benefits=benefits)
+        cues = tags(profile.get("tags", benefits))
+        text = f"{name}. {description} {cues}."
         activities[activity_id] = (
             activity_id, name, description, category, json.dumps(benefits), json.dumps(moods),
             json.dumps(goals), energy, social, cost, cost, duration, duration, environment, text,
+            json.dumps(card, sort_keys=True), "active",
         )
-    if not 20 <= len(activities) <= 40:
-        raise ValueError("The prototype seed must have 20 to 40 activities.")
+    if len(activities) != 37:
+        raise ValueError("The active pool must have exactly 37 activities.")
     return activities
 
 
-def prepare_tables(db, dimensions):
+def prepare_tables(db, dimensions, active_ids):
     db.execute("""
         CREATE TABLE IF NOT EXISTS activities (
             activity_id TEXT PRIMARY KEY NOT NULL,
@@ -82,6 +96,15 @@ def prepare_tables(db, dimensions):
             embedding_text TEXT NOT NULL
         )
     """)
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(activities)")}
+    if "card" not in columns:
+        db.execute("ALTER TABLE activities ADD COLUMN card TEXT")
+    if "status" not in columns:
+        db.execute("ALTER TABLE activities ADD COLUMN status TEXT NOT NULL DEFAULT 'archived'")
+    chunk_columns = {row["name"] for row in db.execute("PRAGMA table_info(chunks)")}
+    if "status" not in chunk_columns:
+        db.execute("ALTER TABLE chunks ADD COLUMN status TEXT NOT NULL DEFAULT 'archived'")
+    db.execute("UPDATE chunks SET status = 'profile' WHERE json_extract(chunk, '$.kind') = 'profile' AND status <> 'profile'")
     db.execute("""
         CREATE TABLE IF NOT EXISTS activity_index_config (
             id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -89,18 +112,24 @@ def prepare_tables(db, dimensions):
             dimensions INTEGER NOT NULL CHECK (dimensions > 0)
         )
     """)
+    config_columns = {row["name"] for row in db.execute("PRAGMA table_info(activity_index_config)")}
+    if "index_revision" not in config_columns:
+        db.execute("ALTER TABLE activity_index_config ADD COLUMN index_revision INTEGER NOT NULL DEFAULT 0")
     config = db.execute(
-        "SELECT embedding_model, dimensions FROM activity_index_config WHERE id = 1"
+        "SELECT embedding_model, dimensions, index_revision FROM activity_index_config WHERE id = 1"
     ).fetchone()
-    if config is not None and tuple(config) != (EMBED_MODEL, dimensions):
+    index_exists = db.execute("SELECT 1 FROM sqlite_master WHERE name = 'activity_vectors'").fetchone()
+    indexed_ids = {row[0] for row in db.execute("SELECT activity_id FROM activity_vectors")} if index_exists else set()
+    if index_exists and (config is None or tuple(config) != (EMBED_MODEL, dimensions, INDEX_REVISION)
+                         or indexed_ids != active_ids):
         db.execute("DROP TABLE IF EXISTS activity_vectors")
     db.execute(f"""
         CREATE VIRTUAL TABLE IF NOT EXISTS activity_vectors USING vec0(
             activity_id TEXT PRIMARY KEY, embedding FLOAT[{dimensions}] distance_metric=cosine
         )
     """)
-    db.execute("INSERT OR REPLACE INTO activity_index_config VALUES (1, ?, ?)",
-               (EMBED_MODEL, dimensions))
+    db.execute("INSERT OR REPLACE INTO activity_index_config VALUES (1, ?, ?, ?)",
+               (EMBED_MODEL, dimensions, INDEX_REVISION))
 
 
 def import_activities(path=SEED):
@@ -112,7 +141,7 @@ def import_activities(path=SEED):
         dimensions = receipt.get("dimensions")
         if receipt.get("embedding_model") != EMBED_MODEL or type(dimensions) is not int or dimensions < 1:
             raise ValueError("Import the existing catalog with the configured embedding model first.")
-        prepare_tables(db, dimensions)
+        prepare_tables(db, dimensions, activities.keys())
         existing = {row["activity_id"]: tuple(row) for row in db.execute(
             f"SELECT {', '.join(FIELDS)} FROM activities"
         )}
@@ -122,7 +151,7 @@ def import_activities(path=SEED):
         for offset in range(0, len(changed), 16):
             batch = changed[offset:offset + 16]
             rows = [activities[key] for key in batch]
-            vectors = embed([activity[-1] for activity in rows], EMBED_MODEL)
+            vectors = embed([activity[EMBEDDING_TEXT_FIELD] for activity in rows], EMBED_MODEL)
             if len(vectors) != len(batch) or any(
                 len(vector) != dimensions or not all(map(math.isfinite, vector))
                 or not any(vector) for vector in vectors
@@ -130,13 +159,15 @@ def import_activities(path=SEED):
                 raise ValueError("Ollama returned an invalid activity embedding.")
             db.executemany(f"INSERT OR REPLACE INTO activities ({', '.join(FIELDS)}) "
                            f"VALUES ({', '.join('?' for _ in FIELDS)})", rows)
-            db.executemany("DELETE FROM activity_vectors WHERE activity_id = ?", [(key,) for key in batch])
-            db.executemany("INSERT INTO activity_vectors VALUES (?, ?)",
-                           [(key, json.dumps(vector)) for key, vector in zip(batch, vectors, strict=True)])
-        removed = (existing.keys() | vector_ids) - activities.keys()
-        db.executemany("DELETE FROM activities WHERE activity_id = ?", [(key,) for key in removed])
-        db.executemany("DELETE FROM activity_vectors WHERE activity_id = ?", [(key,) for key in removed])
-    return {"activities": len(activities), "embedded": len(changed), "removed": len(removed),
+            for key, vector in zip(batch, vectors, strict=True):
+                blob = serialize_float32(vector)
+                if key in vector_ids:
+                    db.execute("UPDATE activity_vectors SET embedding = ? WHERE activity_id = ?", (blob, key))
+                else:
+                    db.execute("INSERT INTO activity_vectors VALUES (?, ?)", (key, blob))
+        retired = {key for key, row in existing.items() if row[-1] == "active"} - activities.keys()
+        db.executemany("UPDATE activities SET status = 'archived' WHERE activity_id = ?", [(key,) for key in retired])
+    return {"activities": len(activities), "embedded": len(changed), "retired": len(retired),
             "embedding_model": EMBED_MODEL, "dimensions": dimensions}
 
 

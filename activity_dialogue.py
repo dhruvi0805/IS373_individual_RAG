@@ -1,10 +1,11 @@
 """Use ranked recommendations to stock the existing vending machine."""
 
+import json
 import re
 from contextlib import closing
 
 from activity_ranking import recommend
-from app import connect, read_selection, sign_selection, stored
+from app import connect, read_selection, sign_selection
 
 VAGUE_MESSAGES = {
     "hi", "hello", "hey", "help", "something", "anything", "i don't know",
@@ -12,52 +13,39 @@ VAGUE_MESSAGES = {
     "idk", "surprise me",
 }
 
-def previous_feedback(session_id):
-    with closing(connect()) as db:
-        table = db.execute(
-            "SELECT 1 FROM sqlite_master WHERE name = 'recommendation_feedback'"
-        ).fetchone()
-        if table is None:
-            return {}
-        return dict(db.execute(
-            "SELECT activity_id, feedback FROM recommendation_feedback WHERE session_id = ?", (session_id,)
-        ))
-
-
-def dialogue(message, session_id, preferences):
+def dialogue(message, session_id, preferences, context=()):
     normalized = " ".join(message.casefold().replace("’", "'").split()).strip(".,!?")
-    if normalized in VAGUE_MESSAGES and not preferences:
+    if normalized in VAGUE_MESSAGES and not preferences and not context and session_id is not None:
         return {"follow_up": "Are you looking for something relaxing, active, or creative?"}
 
-    receipt, rows = stored()
-    catalog = {card["id"]: card for card, _ in rows if card["kind"] == "activity"}
+    with closing(connect()) as db:
+        receipt = json.loads(db.execute("SELECT receipt FROM imports").fetchone()[0])
     preferences = dict(preferences)
     moods = preferences.pop("moods", [])
+    wanted_moods = {mood.casefold() for mood in moods}
     max_distance = preferences.pop("max_distance", None)
     min_time = preferences.pop("min_time", None)
     min_budget = preferences.pop("min_budget", None)
     exclusive_budget = preferences.pop("exclusive_budget", False)
     if moods:
-        preferences["mood"] = moods
+        context = [*context, "Preferred moods: " + ", ".join(moods)]
 
     def matches_controls(candidate):
-        card = catalog.get(candidate["activity_id"])
-        if card is None:
-            return False
-        distance = card.get("distance_miles")
+        distance = candidate["card"].get("distance_miles")
         budget = preferences.get("budget")
         return (
-            (max_distance is None or (distance is not None and distance <= max_distance))
+            (not wanted_moods or any(mood.casefold() in wanted_moods for mood in candidate["suitable_moods"]))
+            and (max_distance is None or (distance is not None and distance <= max_distance))
             and (min_time is None or candidate["duration_min"] >= min_time)
             and (min_budget is None or candidate["min_cost"] >= min_budget)
             and (not exclusive_budget or budget is None or candidate["max_cost"] < budget)
         )
 
-    result = recommend(message, constraints=preferences, filter_candidates=matches_controls,
-                       feedback=previous_feedback(session_id))
+    result = recommend(message, constraints=preferences, filter_candidates=matches_controls, context=context)
     needs = result["requirements"]
     cards = [
-        dict(catalog[pick["activity_id"]], explanation=pick["explanation"], energy_level=pick["energy_level"])
+        dict(pick["card"], similarity=pick["similarity"], energy_level=pick["energy_level"],
+             explanation=pick["explanation"])
         for pick in result["recommendations"]
     ]
     question = re.sub(r"\s+", " ", message).strip()
@@ -67,7 +55,8 @@ def dialogue(message, session_id, preferences):
         "retrieved": cards,
         "browse_token": token,
         "empty_message": result["reason"],
-        "requirements": needs,
+        "requirements": {**needs, "moods": moods, "max_distance": max_distance},
+        "explanation_mode": result["explanation_mode"],
     }
 
 

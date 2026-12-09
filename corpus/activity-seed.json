@@ -1,30 +1,619 @@
 [
-  {"activity_id":"ACT-01", "category":"creativity", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["self-expression", "accomplishment"], "suitable_goals":["make something", "finish a small project"]},
-  {"activity_id":"ACT-02", "category":"creativity", "energy_level":"low", "social_level":"partner", "environment":"indoor", "benefits":["shared creativity", "connection"], "suitable_goals":["spend time with a friend", "draw"]},
-  {"activity_id":"ACT-03", "category":"movement", "energy_level":"moderate", "social_level":"solo", "environment":"outdoor", "benefits":["change of scenery", "gentle movement", "curiosity"], "suitable_goals":["go outside", "take photos"]},
-  {"activity_id":"ACT-04", "category":"creativity", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["hands-on engagement", "accomplishment"], "suitable_goals":["make something tangible", "focus"]},
-  {"activity_id":"ACT-05", "category":"creativity", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["creative warm-up", "short reset"], "suitable_goals":["start something small", "draw"]},
-  {"activity_id":"ACT-06", "category":"creativity", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["playfulness", "accomplishment"], "suitable_goals":["make something", "use everyday materials"]},
-  {"activity_id":"ACT-09", "category":"movement", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["gentle movement", "short reset"], "suitable_goals":["take a movement break", "stay inside"]},
-  {"activity_id":"ACT-13", "category":"games", "energy_level":"moderate", "social_level":"group", "environment":"indoor", "benefits":["playful challenge", "connection", "movement"], "suitable_goals":["play with friends", "get moving"]},
-  {"activity_id":"ACT-14", "category":"focus", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["quiet engagement", "sense of order", "short reset"], "suitable_goals":["unwind", "do something simple"]},
-  {"activity_id":"ACT-17", "category":"games", "energy_level":"low", "social_level":"group", "environment":"indoor", "benefits":["conversation", "novelty", "playfulness"], "suitable_goals":["socialize", "try something silly"]},
-  {"activity_id":"ACT-19", "category":"movement", "energy_level":"low", "social_level":"solo", "environment":"outdoor", "benefits":["change of scenery", "gentle movement", "novelty"], "suitable_goals":["step outside", "try a different route"]},
-  {"activity_id":"ACT-20", "category":"games", "energy_level":"moderate", "social_level":"solo", "environment":"indoor", "benefits":["playful challenge", "movement"], "suitable_goals":["find a challenge", "get moving indoors"]},
-  {"activity_id":"ACT-21", "category":"relaxation", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["quiet engagement", "musical discovery", "short reset"], "suitable_goals":["take a break", "listen to music"]},
-  {"activity_id":"ACT-22", "category":"games", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["problem-solving", "sense of progress"], "suitable_goals":["solve a puzzle", "focus on a small challenge"]},
-  {"activity_id":"ACT-23", "category":"creativity", "energy_level":"low", "social_level":"group", "environment":"indoor", "benefits":["shared creativity", "connection"], "suitable_goals":["spend time with friends", "draw to music"]},
-  {"activity_id":"ACT-27", "category":"games", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["sustained focus", "problem-solving"], "suitable_goals":["take a screen break", "solve puzzles"]},
-  {"activity_id":"ACT-28", "category":"creativity", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["creative observation", "quiet engagement"], "suitable_goals":["practice photography", "stay inside"]},
-  {"activity_id":"ACT-31", "category":"movement", "energy_level":"high", "social_level":"group", "environment":"indoor", "benefits":["movement", "friendly competition", "connection"], "suitable_goals":["get active with friends", "play indoors"]},
-  {"activity_id":"ACT-32", "category":"creativity", "energy_level":"moderate", "social_level":"solo", "environment":"indoor", "benefits":["self-expression", "accomplishment"], "suitable_goals":["finish a tangible project", "write or draw"]},
-  {"activity_id":"ACT-33", "category":"reflection", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["reflection", "self-expression"], "suitable_goals":["write privately", "slow down"]},
-  {"activity_id":"ACT-34", "category":"exploration", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["curiosity", "change of scenery"], "suitable_goals":["discover a book", "go somewhere quiet"]},
-  {"activity_id":"ACT-37", "category":"creativity", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["hands-on engagement", "learning", "sense of progress"], "suitable_goals":["learn a small skill", "make something"]},
-  {"activity_id":"ACT-40", "category":"movement", "energy_level":"moderate", "social_level":"solo", "environment":"outdoor", "benefits":["movement", "playful challenge"], "suitable_goals":["go outdoors", "practice a target game"]},
-  {"activity_id":"ACT-41", "category":"creativity", "energy_level":"moderate", "social_level":"solo", "environment":"indoor", "benefits":["hands-on learning", "accomplishment"], "suitable_goals":["make a plant project", "finish something tangible"]},
-  {"activity_id":"ACT-46", "category":"exploration", "energy_level":"moderate", "social_level":"group", "environment":"outdoor", "benefits":["connection", "change of scenery", "movement"], "suitable_goals":["spend time outside with friends", "plan a picnic"]},
-  {"activity_id":"ACT-48", "category":"movement", "energy_level":"high", "social_level":"group", "environment":"indoor", "benefits":["movement", "learning", "connection"], "suitable_goals":["try a class", "get active around others"]},
-  {"activity_id":"ACT-51", "category":"movement", "energy_level":"high", "social_level":"either", "environment":"indoor", "benefits":["physical challenge", "learning", "sense of progress"], "suitable_goals":["try climbing", "get active indoors"]},
-  {"activity_id":"ACT-56", "category":"exploration", "energy_level":"low", "social_level":"solo", "environment":"indoor", "benefits":["quiet exploration", "change of scenery"], "suitable_goals":["see art", "take a break away from home"]}
+  {
+    "activity_id": "ACT-101",
+    "category": "creativity",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "self-expression",
+      "accomplishment"
+    ],
+    "suitable_goals": [
+      "make something",
+      "finish a small project"
+    ],
+    "source_activity_id": "ACT-01"
+  },
+  {
+    "activity_id": "ACT-104",
+    "category": "creativity",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "hands-on engagement",
+      "accomplishment"
+    ],
+    "suitable_goals": [
+      "make something tangible",
+      "focus"
+    ],
+    "source_activity_id": "ACT-04"
+  },
+  {
+    "activity_id": "ACT-106",
+    "category": "creativity",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "playfulness",
+      "accomplishment"
+    ],
+    "suitable_goals": [
+      "make something",
+      "use everyday materials"
+    ],
+    "source_activity_id": "ACT-06"
+  },
+  {
+    "activity_id": "ACT-132",
+    "category": "creativity",
+    "energy_level": "moderate",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "self-expression",
+      "accomplishment"
+    ],
+    "suitable_goals": [
+      "finish a tangible project",
+      "write or draw"
+    ],
+    "source_activity_id": "ACT-32"
+  },
+  {
+    "activity_id": "ACT-137",
+    "category": "creativity",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "hands-on engagement",
+      "learning",
+      "sense of progress"
+    ],
+    "suitable_goals": [
+      "learn a small skill",
+      "make something"
+    ],
+    "source_activity_id": "ACT-37"
+  },
+  {
+    "category": "creativity",
+    "energy_level": "moderate",
+    "social_level": "group",
+    "environment": "indoor",
+    "benefits": [
+      "hands-on learning",
+      "accomplishment"
+    ],
+    "suitable_goals": [
+      "learn pottery",
+      "make something"
+    ],
+    "activity_id": "ACT-167",
+    "source_activity_id": "ACT-67"
+  },
+  {
+    "activity_id": "ACT-105",
+    "category": "creativity",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "creative warm-up",
+      "short reset"
+    ],
+    "suitable_goals": [
+      "start something small",
+      "draw"
+    ],
+    "source_activity_id": "ACT-05"
+  },
+  {
+    "activity_id": "ACT-109",
+    "category": "movement",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "gentle movement",
+      "short reset"
+    ],
+    "suitable_goals": [
+      "take a movement break",
+      "stay inside"
+    ],
+    "source_activity_id": "ACT-09"
+  },
+  {
+    "activity_id": "ACT-114",
+    "category": "focus",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "quiet engagement",
+      "sense of order",
+      "short reset"
+    ],
+    "suitable_goals": [
+      "unwind",
+      "do something simple"
+    ],
+    "source_activity_id": "ACT-14"
+  },
+  {
+    "activity_id": "ACT-121",
+    "category": "relaxation",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "quiet engagement",
+      "musical discovery",
+      "short reset"
+    ],
+    "suitable_goals": [
+      "take a break",
+      "listen to music"
+    ],
+    "source_activity_id": "ACT-21"
+  },
+  {
+    "activity_id": "ACT-133",
+    "category": "reflection",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "reflection",
+      "self-expression"
+    ],
+    "suitable_goals": [
+      "write privately",
+      "slow down"
+    ],
+    "source_activity_id": "ACT-33"
+  },
+  {
+    "activity_id": "ACT-120",
+    "category": "games",
+    "energy_level": "moderate",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "playful challenge",
+      "movement"
+    ],
+    "suitable_goals": [
+      "find a challenge",
+      "get moving indoors"
+    ],
+    "source_activity_id": "ACT-20"
+  },
+  {
+    "activity_id": "ACT-122",
+    "category": "games",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "problem-solving",
+      "sense of progress"
+    ],
+    "suitable_goals": [
+      "solve a puzzle",
+      "focus on a small challenge"
+    ],
+    "source_activity_id": "ACT-22"
+  },
+  {
+    "activity_id": "ACT-127",
+    "category": "games",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "sustained focus",
+      "problem-solving"
+    ],
+    "suitable_goals": [
+      "take a screen break",
+      "solve puzzles"
+    ],
+    "source_activity_id": "ACT-27"
+  },
+  {
+    "category": "games",
+    "energy_level": "moderate",
+    "social_level": "group",
+    "environment": "indoor",
+    "benefits": [
+      "problem-solving",
+      "teamwork"
+    ],
+    "suitable_goals": [
+      "solve a puzzle with friends"
+    ],
+    "activity_id": "ACT-135",
+    "source_activity_id": "ACT-35"
+  },
+  {
+    "category": "games",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "learning",
+      "sense of progress"
+    ],
+    "suitable_goals": [
+      "learn a magic trick"
+    ],
+    "activity_id": "ACT-163",
+    "source_activity_id": "ACT-63"
+  },
+  {
+    "activity_id": "ACT-103",
+    "category": "movement",
+    "energy_level": "moderate",
+    "social_level": "solo",
+    "environment": "outdoor",
+    "benefits": [
+      "change of scenery",
+      "gentle movement",
+      "curiosity"
+    ],
+    "suitable_goals": [
+      "go outside",
+      "take photos"
+    ],
+    "source_activity_id": "ACT-03"
+  },
+  {
+    "activity_id": "ACT-140",
+    "category": "movement",
+    "energy_level": "moderate",
+    "social_level": "solo",
+    "environment": "outdoor",
+    "benefits": [
+      "movement",
+      "playful challenge"
+    ],
+    "suitable_goals": [
+      "go outdoors",
+      "practice a target game"
+    ],
+    "source_activity_id": "ACT-40"
+  },
+  {
+    "category": "movement",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "outdoor",
+    "benefits": [
+      "gentle movement",
+      "change of scenery"
+    ],
+    "suitable_goals": [
+      "take a walk"
+    ],
+    "activity_id": "ACT-160",
+    "source_activity_id": "ACT-60"
+  },
+  {
+    "category": "movement",
+    "energy_level": "high",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "physical challenge",
+      "learning"
+    ],
+    "suitable_goals": [
+      "try climbing"
+    ],
+    "activity_id": "ACT-161",
+    "source_activity_id": "ACT-61"
+  },
+  {
+    "category": "movement",
+    "energy_level": "moderate",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "movement",
+      "learning"
+    ],
+    "suitable_goals": [
+      "practice dance"
+    ],
+    "activity_id": "ACT-164",
+    "source_activity_id": "ACT-64"
+  },
+  {
+    "activity_id": "ACT-102",
+    "category": "creativity",
+    "energy_level": "low",
+    "social_level": "partner",
+    "environment": "indoor",
+    "benefits": [
+      "shared creativity",
+      "connection"
+    ],
+    "suitable_goals": [
+      "spend time with a friend",
+      "draw"
+    ],
+    "source_activity_id": "ACT-02"
+  },
+  {
+    "activity_id": "ACT-113",
+    "category": "games",
+    "energy_level": "moderate",
+    "social_level": "group",
+    "environment": "indoor",
+    "benefits": [
+      "playful challenge",
+      "connection",
+      "movement"
+    ],
+    "suitable_goals": [
+      "play with friends",
+      "get moving"
+    ],
+    "source_activity_id": "ACT-13"
+  },
+  {
+    "category": "food",
+    "energy_level": "low",
+    "social_level": "group",
+    "environment": "indoor",
+    "benefits": [
+      "novelty",
+      "connection"
+    ],
+    "suitable_goals": [
+      "share a snack",
+      "play a tasting game"
+    ],
+    "activity_id": "ACT-129",
+    "source_activity_id": "ACT-29"
+  },
+  {
+    "activity_id": "ACT-131",
+    "category": "movement",
+    "energy_level": "high",
+    "social_level": "group",
+    "environment": "indoor",
+    "benefits": [
+      "movement",
+      "friendly competition",
+      "connection"
+    ],
+    "suitable_goals": [
+      "get active with friends",
+      "play indoors"
+    ],
+    "source_activity_id": "ACT-31"
+  },
+  {
+    "activity_id": "ACT-134",
+    "category": "exploration",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "curiosity",
+      "change of scenery"
+    ],
+    "suitable_goals": [
+      "discover a book",
+      "go somewhere quiet"
+    ],
+    "source_activity_id": "ACT-34"
+  },
+  {
+    "activity_id": "ACT-156",
+    "category": "exploration",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "quiet exploration",
+      "change of scenery"
+    ],
+    "suitable_goals": [
+      "see art",
+      "take a break away from home"
+    ],
+    "source_activity_id": "ACT-56"
+  },
+  {
+    "category": "exploration",
+    "energy_level": "low",
+    "social_level": "solo",
+    "environment": "indoor",
+    "benefits": [
+      "quiet exploration",
+      "curiosity"
+    ],
+    "suitable_goals": [
+      "visit a museum"
+    ],
+    "activity_id": "ACT-157",
+    "source_activity_id": "ACT-57"
+  },
+  {
+    "category": "games",
+    "energy_level": "low",
+    "social_level": "group",
+    "environment": "indoor",
+    "benefits": [
+      "connection",
+      "problem-solving"
+    ],
+    "suitable_goals": [
+      "play board games"
+    ],
+    "activity_id": "ACT-169",
+    "source_activity_id": "ACT-69"
+  },
+  {
+    "category": "entertainment",
+    "energy_level": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "humor",
+      "relaxation"
+    ],
+    "suitable_goals": [
+      "see a comedy show"
+    ],
+    "activity_id": "ACT-179",
+    "source_activity_id": "ACT-79"
+  },
+  {
+    "category": "food",
+    "energy_level": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "short reset",
+      "change of scenery"
+    ],
+    "suitable_goals": [
+      "get coffee"
+    ],
+    "activity_id": "ACT-154",
+    "source_activity_id": "ACT-54"
+  },
+  {
+    "category": "food",
+    "energy_level": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "refreshment",
+      "connection"
+    ],
+    "suitable_goals": [
+      "get bubble tea"
+    ],
+    "activity_id": "ACT-180",
+    "source_activity_id": "ACT-80"
+  },
+  {
+    "category": "food",
+    "energy_level": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "refreshment",
+      "change of scenery"
+    ],
+    "suitable_goals": [
+      "get a bakery treat"
+    ],
+    "activity_id": "ACT-183",
+    "source_activity_id": "ACT-83"
+  },
+  {
+    "category": "food",
+    "energy_level": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "satisfy hunger",
+      "change of scenery"
+    ],
+    "suitable_goals": [
+      "get ramen lunch"
+    ],
+    "activity_id": "ACT-184",
+    "source_activity_id": "ACT-84"
+  },
+  {
+    "category": "food",
+    "energy_level": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "satisfy hunger",
+      "change of scenery"
+    ],
+    "suitable_goals": [
+      "get falafel lunch"
+    ],
+    "activity_id": "ACT-188",
+    "source_activity_id": "ACT-88"
+  },
+  {
+    "activity_id": "ACT-195",
+    "title": "Bubble Tea at Akihi",
+    "description": "Get bubble tea at Akihi. Bring a small puzzle or game to share if you go with friends.",
+    "cost": 8,
+    "minutes": 30,
+    "location": "Akihi",
+    "tags": [
+      "puzzles",
+      "games",
+      "hunger",
+      "social"
+    ],
+    "moods": [
+      "Playful",
+      "Social",
+      "Curious"
+    ],
+    "category": "food",
+    "energy_level": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "refreshment",
+      "connection",
+      "casual play"
+    ],
+    "suitable_goals": [
+      "get bubble tea",
+      "play puzzles or games with friends"
+    ]
+  },
+  {
+    "activity_id": "ACT-196",
+    "title": "Roller Skating at Branch Brook",
+    "description": "Try roller skating at Branch Brook. If you feel low on energy or motivation, start with a short, self-paced skate and take breaks as needed.",
+    "cost": 20,
+    "minutes": 60,
+    "location": "Branch Brook",
+    "tags": [
+      "social",
+      "active",
+      "fun"
+    ],
+    "moods": [
+      "Social",
+      "Active",
+      "Playful"
+    ],
+    "category": "movement",
+    "energy_level": "low",
+    "motivation_requirement": "low",
+    "social_level": "either",
+    "environment": "indoor",
+    "benefits": [
+      "playful movement",
+      "connection",
+      "fun"
+    ],
+    "suitable_goals": [
+      "go roller skating",
+      "try an active outing at your own pace"
+    ]
+  }
 ]

@@ -14,11 +14,11 @@ from pydantic import BaseModel, Field
 
 from activity_dialogue import dialogue, save_feedback
 from activity_ranking import recommend
-from activity_retrieval import retrieve_candidates
+from activity_retrieval import MAX_RECOMMENDATIONS, retrieve_candidates
 
 from app import (
-    ANSWER_MODEL, EMBED_MODEL, FRONTEND, MOOD_PRESETS, ROOT, SOURCE, answer, browse,
-    connect, stored, vend, vend_selection,
+    ANSWER_MODEL, EMBED_MODEL, FRONTEND, MOOD_PRESETS, ROOT, SOURCE,
+    connect, stored, vend_selection,
 )
 
 
@@ -72,10 +72,14 @@ def retrieval_preview():
 
 class ActivityMessage(BaseModel):
     message: str = Field(min_length=1, max_length=500, examples=["I need a little win today."])
+    context: list[str] = Field(default_factory=list, max_length=3)
+
+    def recent_context(self):
+        return [text[-500:] for text in self.context]
 
 
 class RetrievalRequest(ActivityMessage):
-    limit: int = Field(default=8, ge=5, le=10)
+    limit: int = Field(default=MAX_RECOMMENDATIONS, ge=1, le=MAX_RECOMMENDATIONS)
 
 
 class DialoguePreferences(BaseModel):
@@ -106,7 +110,8 @@ def dialogue_result(request: DialogueRequest):
     if not message:
         return error(400, "Enter a message.")
     try:
-        return dialogue(message, str(request.session_id), request.preferences.model_dump(exclude_unset=True))
+        return dialogue(message, str(request.session_id), request.preferences.model_dump(exclude_unset=True),
+                        context=request.recent_context())
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
         return error(503, "The machine couldn't find your picks. Try again.")
 
@@ -124,24 +129,24 @@ def feedback_result(request: FeedbackRequest):
 
 @api.post("/retrieve", tags=["Vector retrieval"], operation_id="retrieve_activities")
 def retrieve(request: RetrievalRequest):
-    """Extract requirements and return candidates ordered by cosine similarity."""
+    """Return matching active candidates ordered by cosine similarity."""
     message = request.message.strip()
     if not message:
         return error(400, "Enter a message.")
     try:
-        return retrieve_candidates(message, request.limit)
+        return retrieve_candidates(message, request.limit, context=request.recent_context())
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
         return error(503, "Activity retrieval is unavailable. Check Ollama and the activity index.")
 
 
 @api.post("/recommend", tags=["Recommendation ranking"], operation_id="recommend_activities")
 def recommendations(request: ActivityMessage):
-    """Return up to two eligible, ranked choices with catalog-grounded explanations."""
+    """Return up to twelve active activities ordered by cosine similarity within explicit limits."""
     message = request.message.strip()
     if not message:
         return error(400, "Enter a message.")
     try:
-        return recommend(message)
+        return recommend(message, context=request.recent_context())
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
         return error(503, "Activity recommendations are unavailable. Check Ollama and the activity index.")
 
@@ -170,9 +175,14 @@ def source():
 
 @api.get("/source/{source_id}")
 def source_record(source_id: str):
+    with closing(connect()) as db:
+        active = db.execute("SELECT card FROM activities WHERE activity_id = ? AND status = 'active'",
+                            (source_id,)).fetchone()
+        if active is not None:
+            return json.loads(active["card"])
     for row in json.loads(SOURCE.read_bytes()):
         if row["id"] == source_id:
-            return row
+            return dict(row, status="archived" if row["kind"] == "activity" else "profile")
     return error(404, "Source not found.")
 
 
@@ -249,7 +259,6 @@ def handle_post(path, raw_body):
         min_minutes = int(payload.get("min_minutes", 0)) if rank_by_cosine else 0
         min_budget = float(payload.get("min_budget", 0)) if rank_by_cosine else 0
         budget_exclusive = rank_by_cosine and payload.get("budget_exclusive") is True
-        surprise = rank_by_cosine and payload.get("surprise") is True
         if min_minutes < 0 or (minutes is not None and min_minutes > minutes):
             raise ValueError
         if not math.isfinite(min_budget) or min_budget < 0 or (budget is not None and min_budget > budget):
@@ -270,12 +279,20 @@ def handle_post(path, raw_body):
     except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
         return error(400, "Check the question, minutes, budget, distance, or selected activity.")
     try:
+        preferences = {"available_time": minutes, "budget": budget, "max_distance": distance,
+                       "min_time": min_minutes, "min_budget": min_budget, "exclusive_budget": budget_exclusive}
+        if mood is not None:
+            preferences["moods"] = sorted(preset.title() for preset in mood[1])
+        result = dialogue(question, None, preferences)
         if path == "/browse":
-            return JSONResponse(browse(question, minutes, budget, distance, mood, rank_by_cosine,
-                                       min_minutes=min_minutes, min_budget=min_budget,
-                                       budget_exclusive=budget_exclusive, surprise=surprise))
+            return JSONResponse(result)
         if path == "/vend":
-            return vend_response(vend(question, minutes, budget, activity_id))
-        return JSONResponse(answer(question, minutes, budget))
-    except (OSError, sqlite3.Error, ValueError):
+            return vend_response(vend_selection(result["browse_token"], activity_id))
+        cards = result["retrieved"]
+        response = " ".join(f"{card['title']} [{card['id']}] takes about {card['minutes']} minutes "
+                            f"and costs ${card['cost']:g}." for card in cards)
+        return JSONResponse({**result, "answer": response or result["empty_message"],
+                             "citations": [card["id"] for card in cards],
+                             "citation_check": "valid source IDs" if cards else "no citations"})
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
         return error(503, "The catalog or model service is unavailable.")

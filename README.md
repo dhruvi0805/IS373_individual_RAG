@@ -52,11 +52,17 @@ python activity_dataset.py
 python app.py serve
 ```
 
-Compose imports the same prototype dataset at startup. The [seed](corpus/activity-seed.json) adds curated energy, social setting, benefits, and goals to 28 existing activity IDs. It reuses the current catalog's cost and duration estimates as equal minimum and maximum values. The importer stores structured rows in SQLite and cosine vectors in sqlite-vec. Re-running it refreshes changed records only. The vending machine still uses the existing catalog routes.
+Compose imports the [37-activity seed](corpus/activity-seed.json) at startup. SQLite preserves the 82 original records and archives the duplicate $25 Branch Brook skating entry. The active $20 skating entry and the $8 Akihi bubble tea entry have estimated durations of 60 and 30 minutes, respectively.
 
-Open the [recommendation preview](http://127.0.0.1:8000/retrieval-preview) to test Sprint 4. **Get recommendations** calls `POST /recommend` and returns up to two ranked activities with catalog-linked explanations. **Inspect vector matches** calls `POST /retrieve` and defaults to eight candidates ordered by cosine similarity. For a Compose stack started with a custom port, open `/retrieval-preview` on that port. The vending machine remains at `/`.
+The [vending machine](http://127.0.0.1:8000/) normalizes common aliases and venue spellings before embedding the latest message and recent context with local Ollama. It searches the active sqlite-vec index, applies explicit limits, and displays up to 12 picks in descending cosine similarity order. Ollama chooses grounded reasons from the top three retrieved records. Other picks display their catalog descriptions, and invalid model output falls back to catalog text. A short or unrelated query can still return weak matches further down the shelf. The diagnostic preview at `/retrieval-preview` exposes the same similarity index.
 
-For Sprint 5, use the vending machine at `/`. Sending a typed reply stocks up to two ranked picks. Open a package to see its match explanation, energy requirement, and feedback buttons. SQLite keeps the latest feedback for each session and activity. The machine’s **Skip to quick picks**, **Surprise me**, and dispensing flows are also available.
+Run the current local verification from PowerShell after starting Compose:
+
+```powershell
+Get-Content -Raw evaluate_prototype.py | docker compose exec -T app python -
+```
+
+The earlier sprint evaluation and hosted demo evidence describe the previous activity pool and ranking behavior.
 
 Open the [original Dopamenu demo](http://127.0.0.1:8000/demo) and submit the prefilled question. The page links to the original source, current import record, stored chunks, and saved local check. In a second terminal, run `python check.py` to regenerate the recorded artifacts using the same HTTP routes as the app. Planned evaluation cases are listed in the research notes below.
 
