@@ -54,6 +54,8 @@ python app.py serve
 
 Compose imports the same prototype dataset at startup. The [seed](corpus/activity-seed.json) adds curated energy, social setting, benefits, and goals to 28 existing activity IDs. It reuses the current catalog's cost and duration estimates as equal minimum and maximum values. The importer stores structured rows in SQLite and cosine vectors in sqlite-vec. Re-running it refreshes changed records only. The vending machine still uses the existing catalog routes.
 
+Open [Activity retrieval](http://127.0.0.1:8000/retrieval-preview) to test Sprint 3. The page calls `POST /retrieve` with a message and shows the extracted needs, cosine scores, and links to the candidate activity records. It defaults to eight candidates. For a Compose stack started with a custom port, open `/retrieval-preview` on that port. Budget and time are surfaced for the next ranking stage.
+
 Open the [original Dopamenu demo](http://127.0.0.1:8000/demo) and submit the prefilled question. The page links to the original source, current import record, stored chunks, and saved local check. In a second terminal, run `python check.py` to regenerate the recorded artifacts using the same HTTP routes as the app. Planned evaluation cases are listed in the research notes below.
 
 ## Deploy to an HTTPS host

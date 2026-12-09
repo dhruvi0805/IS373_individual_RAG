@@ -8,6 +8,9 @@ from contextlib import asynccontextmanager, closing
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
+
+from activity_retrieval import retrieve_candidates
 
 from app import (
     ANSWER_MODEL, EMBED_MODEL, FRONTEND, MOOD_PRESETS, ROOT, SOURCE, answer, browse,
@@ -56,6 +59,28 @@ def home():
 @api.get("/demo")
 def demo():
     return FileResponse(ROOT / "index.html")
+
+
+@api.get("/retrieval-preview", include_in_schema=False)
+def retrieval_preview():
+    return FileResponse(ROOT / "retrieval-preview.html")
+
+
+class RetrievalRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=500, examples=["I need a little win today."])
+    limit: int = Field(default=8, ge=5, le=10)
+
+
+@api.post("/retrieve", tags=["Vector retrieval"], operation_id="retrieve_activities")
+def retrieve(request: RetrievalRequest):
+    """Extract requirements and return candidates ordered by cosine similarity."""
+    message = request.message.strip()
+    if not message:
+        return error(400, "Enter a message.")
+    try:
+        return retrieve_candidates(message, request.limit)
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+        return error(503, "Activity retrieval is unavailable. Check Ollama and the activity index.")
 
 
 @api.get("/favicon.png")

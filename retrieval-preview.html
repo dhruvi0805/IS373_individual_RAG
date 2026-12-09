@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dopamenu | Activity retrieval</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #27231f; background: #faf6ed; }
+  body { margin: 0; }
+  main { max-width: 760px; margin: auto; padding: 2.5rem 1rem; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.05em; margin: .75rem 0 1.5rem; }
+  h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+  a { color: #4f2639; }
+  label { display: block; font-weight: 650; margin-bottom: .5rem; }
+  textarea, button { font: inherit; border: 1px solid #a48e81; border-radius: .5rem; }
+  textarea { display: block; box-sizing: border-box; width: 100%; padding: .75rem; resize: vertical; }
+  button { padding: .55rem .85rem; background: white; color: #4f2639; cursor: pointer; }
+  button[type=submit] { margin-top: .65rem; background: #66374d; color: white; }
+  .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0; }
+  ol { padding-left: 1.5rem; }
+  li { padding: .65rem .25rem; border-bottom: 1px solid #dccfc1; }
+  small { display: block; color: #65584f; }
+</style>
+<main>
+  <a href="/">Back to the vending machine</a>
+  <h1>Activity retrieval</h1>
+  <form>
+    <label for="message">What feels right today?</label>
+    <textarea id="message" required maxlength="500" rows="3">I need a little win today.</textarea>
+    <button type="submit">Find candidates</button>
+  </form>
+  <div class="examples" aria-label="Example messages">
+    <button type="button" data-message="I need a little win today.">A little win</button>
+    <button type="button" data-message="I’m exhausted and want to make something on my own. I have $15 and 30 minutes.">Low energy and a budget</button>
+    <button type="button" data-message="I’m restless and want something free outdoors.">Free and outdoors</button>
+  </div>
+  <p id="feedback" role="status"></p>
+  <section id="result" hidden>
+    <h2>Extracted requirements</h2>
+    <dl></dl>
+    <h2>Closest activities by cosine similarity</h2>
+    <p>These are candidates. Budget and time filtering are part of the next sprint.</p>
+    <ol></ol>
+  </section>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const message = document.querySelector('#message');
+  const feedback = document.querySelector('#feedback');
+  const result = document.querySelector('#result');
+  const fields = {
+    mood: 'Mood', energy: 'Energy', social_preference: 'Social preference',
+    desired_benefits: 'Desired benefits', goals: 'Goals', budget: 'Budget', available_time: 'Time',
+  };
+  let pending;
+
+  function node(tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+  }
+
+  function render(data) {
+    result.querySelector('dl').replaceChildren(...Object.entries(fields).flatMap(([key, label]) => {
+      const raw = data.requirements[key];
+      let value = Array.isArray(raw) ? raw.join(', ') : raw;
+      if (key === 'budget' && raw !== null) value = `$${raw}`;
+      if (key === 'available_time' && raw !== null) value = `${raw} min`;
+      return [node('dt', label), node('dd', value ?? 'Not specified')];
+    }).map(element => {
+      if (!element.textContent && element.tagName === 'DD') element.textContent = 'Not specified';
+      return element;
+    }));
+    result.querySelector('ol').replaceChildren(...data.candidates.map(candidate => {
+      const item = node('li', '');
+      const title = node('a', candidate.name);
+      title.href = `/source/${encodeURIComponent(candidate.activity_id)}`;
+      item.append(title, node('small', `${candidate.activity_id} · ${candidate.benefits.join(', ')} · cosine ${candidate.similarity.toFixed(3)}`));
+      return item;
+    }));
+    result.hidden = false;
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    pending?.abort();
+    const request = new AbortController();
+    pending = request;
+    result.hidden = true;
+    feedback.textContent = 'Extracting requirements and searching activities…';
+    try {
+      const response = await fetch('/retrieve', {
+        method: 'POST', signal: request.signal, headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: message.value.trim()}),
+      });
+      const data = await response.json();
+      if (request.signal.aborted) return;
+      if (!response.ok) throw new Error(data.error || 'Enter a message and try again.');
+      feedback.textContent = `${data.candidates.length} candidates · ${data.embedding_model} · ${data.dimensions} dimensions`;
+      render(data);
+    } catch (error) {
+      if (!request.signal.aborted) feedback.textContent = error.message;
+    }
+  });
+  for (const button of document.querySelectorAll('[data-message]')) {
+    button.addEventListener('click', () => {
+      message.value = button.dataset.message;
+      form.requestSubmit();
+    });
+  }
+  form.requestSubmit();
+</script>

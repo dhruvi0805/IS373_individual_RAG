@@ -12,7 +12,7 @@ FROM python:3.11-slim
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py api.py activity_dataset.py mood_search.py index.html ./
+COPY app.py api.py activity_dataset.py activity_retrieval.py mood_search.py index.html retrieval-preview.html ./
 COPY corpus/ corpus/
 COPY evidence/ evidence/
 COPY --from=frontend /build/dist/ frontend/dist/
