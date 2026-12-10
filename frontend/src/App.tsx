@@ -381,7 +381,7 @@ export default function App() {
   const [history, setHistory] = useState<string[]>([]);
   const [drawer, setDrawer] = useState<"menu" | "saved" | "history" | null>(null);
   const [dropping, setDropping] = useState<{ x: number; y: number; endX: number; endY: number; width: number; height: number } | null>(null);
-  const screenTitle = useRef<HTMLHeadingElement>(null);
+  const screenTitle = useRef<HTMLHeadingElement | HTMLButtonElement>(null);
   const touchButton = useRef<HTMLButtonElement>(null);
   const cabinet = useRef<HTMLDivElement>(null);
   const collection = useRef<HTMLButtonElement>(null);
@@ -513,7 +513,9 @@ export default function App() {
     }
     try {
       const result = await request<BrowseResult | { follow_up: string }>(
-        "/dialogue", dialoguePayload(submitted, sessionId), controller.signal,
+        "/dialogue", { ...dialoguePayload(submitted, sessionId),
+          message: userMessage ?? (submitted.moodNote.trim() || submitted.moods.join(", ") || "Suggest an activity."),
+          context: transcript.filter(entry => entry.role === "user").map(entry => entry.text).slice(-3) }, controller.signal,
       );
       if (controller.signal.aborted) return;
       if ("follow_up" in result) {
@@ -521,8 +523,10 @@ export default function App() {
         return;
       }
       const picks = storeResults(result, submitted, true);
-      setTranscript(current => [...current, { role: "robot", picks: picks.slice(0, 2),
-        text: picks.length ? undefined : result.empty_message ?? "No activities fit your preferences." }]);
+      const recommended = (result.activities ?? picks.slice(0, 2).map(pick => pick.id))
+        .map(id => picks.find(pick => pick.id === id)).filter((pick): pick is Activity => Boolean(pick));
+      setTranscript(current => [...current, { role: "robot", picks: recommended,
+        text: result.response ?? (picks.length ? undefined : result.empty_message ?? "No activities fit your preferences.") }]);
       setSort(sorts[0]);
       focusDestination.current = true;
       setStage("browse");
@@ -587,8 +591,10 @@ export default function App() {
       if (useDialogue && submitted.moodNote.trim()) {
         conversation.current = [...conversation.current.filter(text => text !== message), message].slice(-3);
       }
-      const robotEntry: DialogueEntry = { role: "robot", picks: picks.slice(0, 2),
-        text: picks.length ? undefined : result.empty_message ?? "No activities fit your preferences." };
+      const recommended = (result.activities ?? picks.slice(0, 2).map(pick => pick.id))
+        .map(id => picks.find(pick => pick.id === id)).filter((pick): pick is Activity => Boolean(pick));
+      const robotEntry: DialogueEntry = { role: "robot", picks: recommended,
+        text: result.response ?? (picks.length ? undefined : result.empty_message ?? "No activities fit your preferences.") };
       if (useDialogue) setTranscript(current => [...current, { role: "user", text: message }, robotEntry]);
       else setTranscript([robotEntry]);
       setReply("");
