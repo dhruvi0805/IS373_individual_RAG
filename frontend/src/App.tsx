@@ -399,7 +399,6 @@ export default function App() {
   useEffect(() => () => window.clearTimeout(companionTimer.current), []);
 
   const showCompanion = (message: string | undefined, picks: Activity[]) => {
-    if (!message && !picks.length) return;
     window.clearTimeout(companionTimer.current);
     const screen = screenFrame.current?.getBoundingClientRect();
     const x = screen ? screen.left + screen.width / 2 - 36 : window.innerWidth * .7;
@@ -412,6 +411,19 @@ export default function App() {
       setCompanion(current => current && { ...current, phase: "outside", x: destinationX, y: destinationY });
     }));
   };
+
+  useEffect(() => {
+    if (closeup || companion?.phase !== "outside") return;
+    const reposition = () => {
+      const machineLeft = cabinetTarget.current?.getBoundingClientRect().left ?? window.innerWidth * .3;
+      setCompanion(current => current?.phase === "outside" ? {
+        ...current, x: Math.max(12, machineLeft - 20 - 180),
+        y: Math.max(12, window.innerHeight - 390),
+      } : current);
+    };
+    window.addEventListener("resize", reposition);
+    return () => window.removeEventListener("resize", reposition);
+  }, [closeup, companion?.phase]);
 
   useEffect(() => {
     if (!focusDestination.current) return;
@@ -492,7 +504,7 @@ export default function App() {
       setError("");
       setStage("edit");
       companionTimer.current = window.setTimeout(() => {
-        setCompanion(null);
+        setCompanion(current => current && { ...current, phase: "inside" });
       }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 820);
       return;
     }
@@ -509,6 +521,7 @@ export default function App() {
     setDraft(preferences);
     setError("");
     focusDestination.current = true;
+    if (companion) showCompanion(companion.message, companion.picks);
     setStage("browse");
   };
 
@@ -561,7 +574,7 @@ export default function App() {
       const picks = storeResults(result, submitted, true);
       const recommended = (result.activities ?? picks.slice(0, 2).map(pick => pick.id))
         .map(id => picks.find(pick => pick.id === id)).filter((pick): pick is Activity => Boolean(pick));
-      showCompanion(result.response ?? undefined, picks.slice(0, 2));
+      showCompanion(result.response ?? companion?.message, picks.slice(0, 2));
       setTranscript(current => [...current, { role: "robot", picks: recommended,
         text: result.response ?? (picks.length ? undefined : result.empty_message ?? "No activities fit your preferences.") }]);
       setSort(sorts[0]);
@@ -632,7 +645,7 @@ export default function App() {
         .map(id => picks.find(pick => pick.id === id)).filter((pick): pick is Activity => Boolean(pick));
       const robotEntry: DialogueEntry = { role: "robot", picks: recommended,
         text: result.response ?? (picks.length ? undefined : result.empty_message ?? "No activities fit your preferences.") };
-      if (useDialogue) showCompanion(robotEntry.text, picks.slice(0, 2));
+      showCompanion(useDialogue ? robotEntry.text ?? companion?.message : companion?.message, picks.slice(0, 2));
       if (useDialogue) setTranscript(current => [...current, { role: "user", text: message }, robotEntry]);
       else setTranscript([robotEntry]);
       setReply("");
@@ -1001,14 +1014,14 @@ export default function App() {
         </div>
     </section>
 
-    {companion && <div className={`shelf-companion is-${companion.phase}`} style={{ left: companion.x, top: companion.y }}>
+    {companion && (!closeup || companion.phase === "returning") && <div className={`shelf-companion is-${companion.phase}`} style={{ left: companion.x, top: companion.y }}>
       <Robot />
-      <div className="companion-bubble" role="status">
+      {(companion.message || companion.picks.length > 0) && <div className="companion-bubble" role="status">
         {companion.message && <p>{companion.message}</p>}
         {!!companion.picks.length && <div className="companion-picks">
           {companion.picks.map(pick => <button key={pick.id} type="button" onClick={() => setDetail(pick)}>{pick.name}</button>)}
         </div>}
-      </div>
+      </div>}
     </div>}
 
     {detail && <Dialog label={detail.name} onClose={() => setDetail(null)}>
