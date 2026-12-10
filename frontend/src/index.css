@@ -50,8 +50,8 @@
   --case-inset: 5.7vw;
   --sort-rail: clamp(88px, 12vw, 148px);
   --sort-gap: clamp(8px, 1.5vw, 16px);
-  --full-width: min(calc(100vw - 2 * var(--case-inset) - var(--sort-rail)), calc(92dvh * 10 / 11));
-  --full-height: calc(var(--full-width) * 11 / 10);
+  --full-height: min(calc((100vw - 2 * var(--case-inset) - var(--sort-rail)) * 11 / 10), 92dvh);
+  --full-width: min(calc(100vw - 2 * var(--case-inset) - var(--sort-rail)), calc(var(--full-height) * 10.3 / 11));
   --cabinet-top-edge: calc((100dvh - var(--full-height)) / 2);
   height: 100dvh;
   position: relative;
@@ -240,7 +240,7 @@
 .distance-labels [aria-pressed="true"] { border-color: #d5e0d2; background: #e9f0e7; color: #3e5a40; }
 .preferences-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 32%); flex: 1; min-height: 0; }
 .preferences-dialogue { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.preferences-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 12px; }
+.preferences-heading { display: flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 12px; }
 .preferences-heading h2 { font-size: clamp(15px, 2.3cqw, 25px); font-weight: 800; line-height: 1.15; }
 .preferences-heading .text-button { flex-shrink: 0; }
 .preferences-transcript { flex: 1; display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: auto; padding: 4px 10px 12px; scrollbar-width: thin; }

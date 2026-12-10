@@ -12,15 +12,16 @@ const moodOptions = [
   ["Focused", "target"], ["Social", "people"], ["Adventurous", "compass"], ["Curious", "search"],
 ] as const;
 const timePresets = [
-  { label: "10–15 mins", min: 10, max: 15 },
-  { label: "15–30 mins", min: 15, max: 30 },
-  { label: "30 mins–1 hr", min: 30, max: 60 },
-  { label: "1 hr+", min: 60, max: null },
+  { label: "Up to 20 minutes", min: 0, max: 20 },
+  { label: "20–40 minutes", min: 20, max: 40 },
+  { label: "40 minutes–1 hour", min: 40, max: 60 },
+  { label: "1 hour+", min: 60, max: null },
 ] as const;
 const budgetPresets = [
   { label: "Free", min: 0, max: 0, exclusive: false },
   { label: "Under $15", min: 0, max: 15, exclusive: true },
   { label: "$15–$30", min: 15, max: 30, exclusive: false },
+  { label: "$30–45", min: 30, max: 45, exclusive: false },
   { label: "$45+", min: 45, max: null, exclusive: false },
 ] as const;
 const distanceLimits = [1, 3, 5, 10, null];
@@ -872,10 +873,9 @@ export default function App() {
                     </button>
                   </div>
                 </> : <div className="preferences-editor">
-                  <section className="preferences-dialogue" aria-labelledby="preferences-dialogue-title">
+                  <section className="preferences-dialogue" aria-label="Preferences conversation">
                     <header className="preferences-heading">
-                      <h2 id="preferences-dialogue-title" ref={screenTitle} tabIndex={-1}>Edit preferences</h2>
-                      <button type="button" className="text-button" onClick={finishEditing}>Back to shelf <Icon name="arrow" /></button>
+                      <button type="button" className="text-button" ref={screenTitle} onClick={finishEditing}>← Back to Shelf</button>
                     </header>
                     <div className="preferences-transcript" ref={transcriptView} role="log" aria-label="Conversation">
                       {transcript.map((entry, index) => entry.role === "user"
