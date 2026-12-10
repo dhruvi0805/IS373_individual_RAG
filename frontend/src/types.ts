@@ -54,6 +54,8 @@ export type Activity = {
 
 export type BrowseResult = {
   retrieved: Card[];
+  response?: string | null;
+  activities?: string[];
   browse_token: string;
   preference_notices?: string[];
   empty_message?: string | null;
