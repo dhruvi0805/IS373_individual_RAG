@@ -384,6 +384,10 @@ export default function App() {
   const screenTitle = useRef<HTMLHeadingElement | HTMLButtonElement>(null);
   const touchButton = useRef<HTMLButtonElement>(null);
   const cabinet = useRef<HTMLDivElement>(null);
+  const cabinetTarget = useRef<HTMLSpanElement>(null);
+  const screenFrame = useRef<HTMLDivElement>(null);
+  const companionTimer = useRef<number | undefined>(undefined);
+  const [companion, setCompanion] = useState<{ phase: "inside" | "outside" | "returning"; x: number; y: number; message: string; picks: Activity[] } | null>(null);
   const collection = useRef<HTMLButtonElement>(null);
   const focusDestination = useRef(false);
   const dispenseLock = useRef(false);
@@ -392,6 +396,22 @@ export default function App() {
   const closeup = stage === "dialogue" || stage === "wizard" || stage === "edit";
   const stocked = stage === "browse" || stage === "dispensing" || stage === "receipt";
   const busy = stage === "loading" || stage === "dispensing";
+  useEffect(() => () => window.clearTimeout(companionTimer.current), []);
+
+  const showCompanion = (message: string | undefined, picks: Activity[]) => {
+    if (!message && !picks.length) return;
+    window.clearTimeout(companionTimer.current);
+    const screen = screenFrame.current?.getBoundingClientRect();
+    const x = screen ? screen.left + screen.width / 2 - 36 : window.innerWidth * .7;
+    const y = screen ? screen.top + screen.height / 3 - 36 : window.innerHeight * .3;
+    setCompanion({ phase: "inside", x, y, message: message ?? "", picks: picks.slice(0, 2) });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const machineLeft = cabinetTarget.current?.getBoundingClientRect().left ?? window.innerWidth * .3;
+      const destinationX = Math.max(12, machineLeft - 20 - 180);
+      const destinationY = Math.max(12, window.innerHeight - 390);
+      setCompanion(current => current && { ...current, phase: "outside", x: destinationX, y: destinationY });
+    }));
+  };
 
   useEffect(() => {
     if (!focusDestination.current) return;
@@ -439,6 +459,8 @@ export default function App() {
     setEditorReply("");
     setEditorOutgoing("");
     setTranscript([]);
+    window.clearTimeout(companionTimer.current);
+    setCompanion(null);
     focusDestination.current = true;
     setDraft(initial);
     setSort("Best matches");
@@ -460,6 +482,20 @@ export default function App() {
   };
 
   const edit = () => {
+    if (companion?.phase === "outside") {
+      setCompanion(current => current && { ...current, phase: "returning",
+        x: window.innerWidth * (window.innerWidth <= 470 ? .503 : window.innerWidth <= 790 ? .505 : .532) - 36,
+        y: window.innerHeight * (window.innerWidth <= 470 ? .343 : .352) - 36 });
+      window.clearTimeout(companionTimer.current);
+      focusDestination.current = true;
+      setDraft(preferences);
+      setError("");
+      setStage("edit");
+      companionTimer.current = window.setTimeout(() => {
+        setCompanion(null);
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 820);
+      return;
+    }
     focusDestination.current = true;
     setDraft(preferences);
     setError("");
@@ -525,6 +561,7 @@ export default function App() {
       const picks = storeResults(result, submitted, true);
       const recommended = (result.activities ?? picks.slice(0, 2).map(pick => pick.id))
         .map(id => picks.find(pick => pick.id === id)).filter((pick): pick is Activity => Boolean(pick));
+      showCompanion(result.response ?? undefined, picks.slice(0, 2));
       setTranscript(current => [...current, { role: "robot", picks: recommended,
         text: result.response ?? (picks.length ? undefined : result.empty_message ?? "No activities fit your preferences.") }]);
       setSort(sorts[0]);
@@ -595,6 +632,7 @@ export default function App() {
         .map(id => picks.find(pick => pick.id === id)).filter((pick): pick is Activity => Boolean(pick));
       const robotEntry: DialogueEntry = { role: "robot", picks: recommended,
         text: result.response ?? (picks.length ? undefined : result.empty_message ?? "No activities fit your preferences.") };
+      if (useDialogue) showCompanion(robotEntry.text, picks.slice(0, 2));
       if (useDialogue) setTranscript(current => [...current, { role: "user", text: message }, robotEntry]);
       else setTranscript([robotEntry]);
       setReply("");
@@ -777,6 +815,7 @@ export default function App() {
     <section className="station" aria-label="Dopamenu activity vending machine">
         <div className={`viewport ${closeup ? "is-close" : ""} ${stage === "loading" ? (processing.continuousPan ? "is-stocking is-panning-out" : "is-stocking") : ""} ${stage === "dispensing" || (stage === "receipt" && showReceipt) ? "is-vending" : ""}`}>
           <div className="viewport-grid" />
+          <span className="cabinet-target" ref={cabinetTarget} aria-hidden="true" />
           {!closeup && <div className="filters" role="group" aria-label="Shelf filters and machine controls">
             <fieldset className="sort-control" disabled={busy}>
               <legend className="micro">Sort by</legend>
@@ -812,7 +851,7 @@ export default function App() {
               {stage === "loading" && <div className="glass-message micro" role="status">Processing order…</div>}
             </div>
 
-            <div className="screen-frame">
+            <div className="screen-frame" ref={screenFrame}>
               <div className="frame-detail"><span /><span /></div>
               {closeup ? <div className={`touchscreen ${stage === "edit" ? "editing" : "questionnaire"}`}>
                 <div className="os-bar micro">
@@ -931,7 +970,7 @@ export default function App() {
                 <span className="mini-content">
                   {stage === "loading" ? (
                     processing.useDialogue ? <Robot state="thinking" /> : <span className="mini-icon"><Icon name="machine" /></span>
-                  ) : rankedSession ? <Robot /> : <span className="mini-icon"><Icon name={inspected?.icon ?? "sliders"} /></span>}
+                  ) : rankedSession ? (companion ? null : <Robot />) : <span className="mini-icon"><Icon name={inspected?.icon ?? "sliders"} /></span>}
                   <small className="micro" role="status">{stage === "dispensing" ? "PRINTING RECEIPT…" : stage === "loading" ? (processing.useDialogue ? "FINDING YOUR MATCHES" : "PROCESSING") : inspected ? "ON THE SHELF" : "YOUR PICKS"}</small>
                   <strong>{stage === "loading" ? "Processing order" : inspected?.name ?? "No exact matches."}</strong>
                   {stocked && notices.length > 0 && <span className="mini-location">{notices.join(" ")}</span>}
@@ -961,6 +1000,16 @@ export default function App() {
           </div>
         </div>
     </section>
+
+    {companion && <div className={`shelf-companion is-${companion.phase}`} style={{ left: companion.x, top: companion.y }}>
+      <Robot />
+      <div className="companion-bubble" role="status">
+        {companion.message && <p>{companion.message}</p>}
+        {!!companion.picks.length && <div className="companion-picks">
+          {companion.picks.map(pick => <button key={pick.id} type="button" onClick={() => setDetail(pick)}>{pick.name}</button>)}
+        </div>}
+      </div>
+    </div>}
 
     {detail && <Dialog label={detail.name} onClose={() => setDetail(null)}>
       <div className="detail-visual"><Package activity={detail} /></div>
