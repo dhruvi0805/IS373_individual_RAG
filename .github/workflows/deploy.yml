@@ -1,0 +1,38 @@
+name: Deploy Dopamenu
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy and verify on the droplet
+        env:
+          DEPLOY_HOST: ${{ vars.DOPAMENU_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DOPAMENU_DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.DOPAMENU_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DOPAMENU_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_HOST:?Set DOPAMENU_DEPLOY_HOST}"
+          : "${DEPLOY_USER:?Set DOPAMENU_DEPLOY_USER}"
+          : "${DEPLOY_KEY:?Set DOPAMENU_DEPLOY_KEY}"
+          : "${KNOWN_HOSTS:?Set DOPAMENU_KNOWN_HOSTS}"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -l "$DEPLOY_USER" -- "$DEPLOY_HOST" \
+            "bash -s -- $GITHUB_SHA" < scripts/deploy-production.sh
